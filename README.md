@@ -1,0 +1,167 @@
+# context-entropy
+
+A TypeScript utility for measuring context entropy and confusion in LLM outputs, with tools for correlating entropy metrics with hallucination rates.
+
+## Features
+
+- **Multi-Provider Support**: Adapters for Anthropic Claude and OpenAI
+- **Comprehensive Metrics**: Shannon entropy, perplexity, normalized entropy, variance, top-k mass, KL-divergence, Gini coefficient
+- **Multi-Granularity Analysis**: Token-level, sliding window, and response-level metrics
+- **Storage**: SQLite database + JSON exports for analysis and sharing
+- **Programmatic SDK**: Full TypeScript support with comprehensive type definitions
+
+## Installation
+
+```bash
+bun install context-entropy
+```
+
+## Quick Start
+
+```typescript
+import { createProvider, computeMetrics } from "context-entropy";
+
+// Create an LLM provider
+const claude = createProvider("anthropic", {
+  apiKey: process.env.ANTHROPIC_API_KEY,
+  model: "claude-sonnet-4-5-20250929"
+});
+
+// Generate with logprobs
+const response = await claude.generateWithLogProbs(
+  "What is the capital of France?",
+  { topK: 20 }
+);
+
+// Compute entropy metrics
+const metrics = computeMetrics(response.tokens, {
+  granularity: ["token", "window", "response"],
+  windowSize: 5
+});
+
+console.log("Response entropy:", metrics.responseLevel.entropy);
+console.log("Token-level confusion:", metrics.tokenLevel);
+```
+
+## Metrics
+
+### Shannon Entropy
+Classic information theory measure: `-Σ(p * log(p))`
+
+Indicates how much uncertainty or confusion the model has when generating each token. Higher entropy means the model is less confident.
+
+### Perplexity
+Interpretable as "effective vocabulary size": `exp(entropy)`
+
+Represents how "perplexed" or uncertain the model is. A perplexity of 50 means the model is choosing from an effective vocabulary of 50 tokens with equal probability.
+
+### Normalized Entropy
+Scaled 0-1 for cross-context comparison: `entropy / log(vocab_size)`
+
+Allows comparison of entropy across different token vocabularies by normalizing to a 0-1 scale.
+
+### Variance
+Measures spread of probability distribution
+
+Captures how unevenly probabilities are distributed across alternatives. High variance indicates highly peaked distributions.
+
+### Top-K Probability Mass
+Concentration of probability in top-k tokens
+
+Shows what fraction of total probability is concentrated in the top-k highest probability tokens. Higher values indicate more confident, less confused predictions.
+
+### KL Divergence from Uniform
+Distance from maximum confusion (uniform distribution)
+
+Measures how different the model's distribution is from complete uncertainty (uniform distribution). Higher values indicate more confident predictions.
+
+### Gini Coefficient
+Inequality measure (0=uniform, 1=certain)
+
+A statistical measure of inequality. Ranges from 0 (perfectly uniform probabilities) to 1 (all probability on single token).
+
+## Adapters
+
+### Anthropic Claude
+
+```typescript
+const claude = createProvider("anthropic", {
+  apiKey: process.env.ANTHROPIC_API_KEY,
+  model: "claude-sonnet-4-5-20250929" // optional, defaults to latest Claude
+});
+
+const response = await claude.generateWithLogProbs(prompt, options);
+```
+
+### OpenAI
+
+```typescript
+const gpt = createProvider("openai", {
+  apiKey: process.env.OPENAI_API_KEY,
+  model: "gpt-4" // optional, defaults to gpt-4o
+});
+
+const response = await gpt.generateWithLogProbs(prompt, options);
+```
+
+## Storage
+
+### SQLite
+
+```typescript
+import { openDatabase, saveBenchmarkRun } from "context-entropy";
+
+const db = openDatabase("./my-results.db");
+const runId = saveBenchmarkRun(db, benchmarkDefinition);
+```
+
+### JSON Export
+
+```typescript
+import { exportToJSON } from "context-entropy";
+
+await exportToJSON(benchmarkResult, "./results/my-benchmark.json");
+```
+
+## Project Status
+
+This is an active research project. The following features are implemented:
+- ✅ Core metrics engine
+- ✅ Anthropic and OpenAI adapters
+- ✅ SQLite + JSON storage
+- ✅ Programmatic SDK
+
+Coming soon:
+- 🚧 Benchmark framework with hallucination detection
+- 🚧 CLI tool
+- 🚧 Web dashboard
+- 🚧 Additional provider adapters (Gemini, Ollama)
+
+## Development
+
+```bash
+# Install dependencies
+bun install
+
+# Run tests
+bun test
+
+# Run specific test
+bun test src/metrics/entropy.test.ts
+```
+
+## License
+
+MIT
+
+## Contributing
+
+Contributions welcome! This is a research tool, and we're interested in:
+- Additional entropy/confusion metrics
+- New LLM provider adapters
+- Hallucination detection strategies
+- Benchmark test suites
+
+## Research Hypothesis
+
+Flat logprobs (high entropy) indicate model confusion, and this confusion correlates with hallucination rates. This utility provides tools to measure and validate this hypothesis.
