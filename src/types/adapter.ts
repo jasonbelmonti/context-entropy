@@ -1,0 +1,28 @@
+export interface GenerateOptions {
+  model: string;
+  temperature?: number;
+  maxTokens?: number;
+  topK?: number;
+}
+
+export interface TokenLogProb {
+  token: string;
+  logprob: number;
+  topAlternatives?: Array<{ token: string; logprob: number }>;
+}
+
+export interface LogProbsResponse {
+  content: string;
+  tokens: TokenLogProb[];
+  metadata: {
+    model: string;
+    timestamp: number;
+    tokenCount: number;
+    provider: string;
+  };
+}
+
+export interface LogProbsProvider {
+  name: string;
+  generateWithLogProbs(prompt: string, options: GenerateOptions): Promise<LogProbsResponse>;
+}
