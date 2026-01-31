@@ -7,6 +7,9 @@
   "exports": {
     ".": "./src/index.ts"
   },
+  "scripts": {
+    "example": "bun run examples/basic-usage.ts"
+  },
   "devDependencies": {
     "@types/bun": "latest",
     "@types/node": "latest"
