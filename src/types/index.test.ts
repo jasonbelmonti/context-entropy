@@ -52,6 +52,7 @@ test("metrics types are properly exported", () => {
   const tokenMetrics: TokenMetrics = {
     position: 0,
     token: "test",
+    logprob: -0.2,
     entropy: 1.5,
     perplexity: 2.0,
     normalizedEntropy: 0.75,

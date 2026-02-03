@@ -37,5 +37,5 @@ test("OpenAIAdapter - basic generation with logprobs", async () => {
   expect(result.content).toBe("Paris");
   expect(result.tokens).toHaveLength(1);
   expect(result.tokens[0].logprob).toBe(-0.1);
-  expect(result.tokens[0].topAlternatives).toHaveLength(2);
+  expect(result.tokens[0].topAlternatives).toHaveLength(1);
 });

@@ -18,6 +18,7 @@ async function main() {
   const response = await openai.generateWithLogProbs(
     "What is the capital of France?",
     {
+      // Ensure the selected model supports logprobs.
       model: "gpt-4",
       topK: 5,
       maxTokens: 100,
@@ -58,4 +59,7 @@ async function main() {
   }
 }
 
-main().catch(console.error);
+main().catch((error) => {
+  console.error("Failed:", error);
+  process.exit(1);
+});

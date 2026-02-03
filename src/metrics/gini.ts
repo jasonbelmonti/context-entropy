@@ -1,10 +1,12 @@
+import { toNormalizedProbs } from "./utils";
+
 /**
- * Calculate Gini coefficient of probability distribution
+ * Calculate Gini coefficient of probability distribution.
  * 0 = perfect equality (uniform), 1 = perfect inequality (single token)
  */
 export function calculateGiniCoefficient(logprobs: number[]): number {
   // Include all probabilities (treating -Infinity as 0)
-  const probs = logprobs.map(lp => isFinite(lp) ? Math.exp(lp) : 0).sort((a, b) => a - b);
+  const probs = toNormalizedProbs(logprobs).sort((a, b) => a - b);
 
   if (probs.length === 0) return 0;
 

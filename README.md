@@ -22,15 +22,14 @@ bun install context-entropy
 import { createProvider, computeMetrics } from "context-entropy";
 
 // Create an LLM provider
-const claude = createProvider("anthropic", {
-  apiKey: process.env.ANTHROPIC_API_KEY,
-  model: "claude-sonnet-4-5-20250929"
+const openai = createProvider("openai", {
+  apiKey: process.env.OPENAI_API_KEY
 });
 
 // Generate with logprobs
-const response = await claude.generateWithLogProbs(
+const response = await openai.generateWithLogProbs(
   "What is the capital of France?",
-  { topK: 20 }
+  { model: "gpt-4", topK: 20 }
 );
 
 // Compute entropy metrics
@@ -43,7 +42,20 @@ console.log("Response entropy:", metrics.responseLevel.entropy);
 console.log("Token-level confusion:", metrics.tokenLevel);
 ```
 
+## User Manual
+
+See `docs/user-manual.md` for a full guide, storage details, and troubleshooting.
+
+## Examples
+
+End-to-end examples are in `examples/`:
+- `examples/basic-usage.ts`
+- `examples/openai-end-to-end.ts`
+- `examples/offline-metrics.ts`
+
 ## Metrics
+
+Window- and response-level metrics are computed by aggregating token-level metrics over the selected span (not by pooling token distributions together).
 
 ### Shannon Entropy
 Classic information theory measure: `-Σ(p * log(p))`
@@ -70,6 +82,10 @@ Concentration of probability in top-k tokens
 
 Shows what fraction of total probability is concentrated in the top-k highest probability tokens. Higher values indicate more confident, less confused predictions.
 
+Note: Entropy, variance, KL divergence, and Gini are computed on a normalized distribution of the available logprobs (typically top-k). When only top-k logprobs are available, these metrics describe the truncated distribution, while top-k mass reflects the raw probability coverage.
+
+If you pass `metrics` in `computeMetrics`, unselected metrics are returned as `NaN` to make missing computations explicit.
+
 ### KL Divergence from Uniform
 Distance from maximum confusion (uniform distribution)
 
@@ -86,22 +102,21 @@ A statistical measure of inequality. Ranges from 0 (perfectly uniform probabilit
 
 ```typescript
 const claude = createProvider("anthropic", {
-  apiKey: process.env.ANTHROPIC_API_KEY,
-  model: "claude-sonnet-4-5-20250929" // optional, defaults to latest Claude
+  apiKey: process.env.ANTHROPIC_API_KEY
 });
 
-const response = await claude.generateWithLogProbs(prompt, options);
+// Note: Anthropic does not provide logprobs via the public API yet.
+// generateWithLogProbs will throw until logprobs are supported.
 ```
 
 ### OpenAI
 
 ```typescript
 const gpt = createProvider("openai", {
-  apiKey: process.env.OPENAI_API_KEY,
-  model: "gpt-4" // optional, defaults to gpt-4o
+  apiKey: process.env.OPENAI_API_KEY
 });
 
-const response = await gpt.generateWithLogProbs(prompt, options);
+const response = await gpt.generateWithLogProbs(prompt, { model: "gpt-4", topK: 20 });
 ```
 
 ## Storage
@@ -109,11 +124,16 @@ const response = await gpt.generateWithLogProbs(prompt, options);
 ### SQLite
 
 ```typescript
-import { openDatabase, saveBenchmarkRun } from "context-entropy";
+import { openDatabase, saveBenchmarkRun, saveAggregateMetrics } from "context-entropy";
 
 const db = openDatabase("./my-results.db");
 const runId = saveBenchmarkRun(db, benchmarkDefinition);
+
+// Optionally persist aggregate (response/window) metrics
+saveAggregateMetrics(db, responseId, metrics);
 ```
+
+Note: benchmark definitions must be JSON-serializable. `Map` values are stored as `{ "__type": "Map", "entries": [...] }`. Function-based strategies are not serializable and will throw on save.
 
 ### JSON Export
 

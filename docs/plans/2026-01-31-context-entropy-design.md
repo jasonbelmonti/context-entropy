@@ -69,7 +69,7 @@ interface TokenLogProb {
 
 ### Built-in Adapters
 
-- **AnthropicAdapter**: Claude API with `top_k` parameter
+- **AnthropicAdapter**: Claude API (logprobs not available yet; adapter is present but `generateWithLogProbs` is unsupported)
 - **OpenAIAdapter**: OpenAI API logprobs feature
 - **GeminiAdapter**: Google Gemini API
 - **OllamaAdapter**: Local models via Ollama
@@ -105,6 +105,7 @@ interface MetricsResult {
 interface TokenMetrics {
   position: number;
   token: string;
+  logprob: number; // chosen token logprob
   entropy: number;
   perplexity: number;
   normalizedEntropy: number;

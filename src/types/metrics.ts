@@ -1,6 +1,7 @@
 export interface TokenMetrics {
   position: number;
   token: string;
+  logprob: number;
   entropy: number;
   perplexity: number;
   normalizedEntropy: number;
@@ -10,13 +11,13 @@ export interface TokenMetrics {
   giniCoefficient: number;
 }
 
-export interface WindowMetrics extends Omit<TokenMetrics, 'position' | 'token'> {
+export interface WindowMetrics extends Omit<TokenMetrics, 'position' | 'token' | 'logprob'> {
   startPosition: number;
   endPosition: number;
   windowSize: number;
 }
 
-export interface ResponseMetrics extends Omit<TokenMetrics, 'position' | 'token'> {
+export interface ResponseMetrics extends Omit<TokenMetrics, 'position' | 'token' | 'logprob'> {
   tokenCount: number;
   avgEntropy: number;
   maxEntropy: number;

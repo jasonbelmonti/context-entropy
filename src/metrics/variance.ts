@@ -1,10 +1,11 @@
+import { toNormalizedProbs } from "./utils";
+
 /**
- * Calculate variance of logprob distribution
+ * Calculate variance of probability distribution.
+ * Probabilities are normalized to sum to 1.
  */
 export function calculateVariance(logprobs: number[]): number {
-  const probs = logprobs
-    .filter(lp => isFinite(lp))
-    .map(lp => Math.exp(lp));
+  const probs = toNormalizedProbs(logprobs);
 
   if (probs.length === 0) return 0;
 

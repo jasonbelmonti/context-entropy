@@ -25,16 +25,31 @@ export class OpenAIAdapter implements LogProbsProvider {
 
     const choice = response.choices[0];
     const content = choice.message.content || "";
-    const logprobsData = choice.logprobs?.content || [];
+    const logprobsData = choice.logprobs?.content;
 
-    const tokens = logprobsData.map(item => ({
-      token: item.token,
-      logprob: item.logprob,
-      topAlternatives: item.top_logprobs.map(tl => ({
-        token: tl.token,
-        logprob: tl.logprob,
-      })),
-    }));
+    if (!logprobsData) {
+      throw new Error("OpenAI did not return logprobs. Ensure the model supports logprobs and logprobs are enabled.");
+    }
+
+    const tokens = logprobsData.map(item => {
+      const topLogprobs = item.top_logprobs ?? [];
+      const seen = new Set<string>([item.token]);
+      const topAlternatives: Array<{ token: string; logprob: number }> = [];
+
+      for (const tl of topLogprobs) {
+        if (seen.has(tl.token)) continue;
+        seen.add(tl.token);
+        topAlternatives.push({ token: tl.token, logprob: tl.logprob });
+      }
+
+      const logprob = typeof item.logprob === "number" ? item.logprob : Number.NEGATIVE_INFINITY;
+
+      return {
+        token: item.token,
+        logprob,
+        topAlternatives,
+      };
+    });
 
     return {
       content,
