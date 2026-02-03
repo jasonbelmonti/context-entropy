@@ -54,6 +54,18 @@ End-to-end examples are in `examples/`:
 - `examples/offline-metrics.ts`
 - `examples/plot-json.ts`
 
+## Plot Examples
+
+These plots were generated with `examples/plot-json.ts` using synthetic fixtures:
+
+Low-entropy (confident / factual-style) response:
+![Low entropy plot](docs/assets/plot-low-entropy.svg)
+
+High-entropy (uncertain / open-ended) response:
+![High entropy plot](docs/assets/plot-high-entropy.svg)
+
+The key differences are higher entropy/perplexity with lower KL/Gini and lower top‑k mass in the uncertain case.
+
 ## Metrics
 
 Window- and response-level metrics are computed by aggregating token-level metrics over the selected span (not by pooling token distributions together).
@@ -86,6 +98,10 @@ Shows what fraction of total probability is concentrated in the top-k highest pr
 Note: Entropy, variance, KL divergence, and Gini are computed on a normalized distribution of the available logprobs (typically top-k). When only top-k logprobs are available, these metrics describe the truncated distribution, while top-k mass reflects the raw probability coverage.
 
 If you pass `metrics` in `computeMetrics`, unselected metrics are returned as `NaN` to make missing computations explicit.
+
+## Interpreting Scores
+
+For a deeper guide with interpretation patterns and caveats, see `docs/user-manual.md`.
 
 ### KL Divergence from Uniform
 Distance from maximum confusion (uniform distribution)

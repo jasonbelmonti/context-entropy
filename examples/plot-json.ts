@@ -10,7 +10,7 @@ type BenchmarkResult = {
 };
 
 function usage() {
-  console.log("Usage: bun run examples/plot-json.ts <context-entropy.json> [--out <html>]");
+  console.log("Usage: bun run examples/plot-json.ts <context-entropy.json> [--out <file>] [--format html|svg]");
   console.log("Optional: --response <index>");
 }
 
@@ -30,6 +30,7 @@ async function main() {
   const inputPath = args[0];
   const responseIndex = Number(getArg("--response", args) ?? "0");
   const outPath = getArg("--out", args);
+  const format = (getArg("--format", args) ?? "html").toLowerCase();
 
   const inputFile = Bun.file(inputPath);
   if (!(await inputFile.exists())) {
@@ -59,15 +60,22 @@ async function main() {
     values: tokenLevel.map((t) => Number(t[key])),
   }));
 
-  const html = buildHtml({
+  if (format !== "html" && format !== "svg") {
+    console.error(`Unknown format: ${format}`);
+    process.exit(1);
+  }
+
+  const payload = {
     title: `Context Entropy Plot (${basename(inputPath)})`,
     responseId: response.id,
     positions,
     series,
-  });
+  };
 
-  const resolvedOut = resolve(outPath ?? `${inputPath}.plot.html`);
-  await Bun.write(resolvedOut, html);
+  const output = format === "svg" ? buildSvg(payload) : buildHtml(payload);
+  const defaultOut = `${inputPath}.plot.${format === "svg" ? "svg" : "html"}`;
+  const resolvedOut = resolve(outPath ?? defaultOut);
+  await Bun.write(resolvedOut, output);
 
   console.log(`Wrote plot: ${resolvedOut}`);
 }
@@ -78,6 +86,7 @@ function buildHtml(payload: {
   positions: number[];
   series: Array<{ key: string; values: number[] }>;
 }): string {
+  const colors = getColors();
   const data = JSON.stringify(payload);
   return `<!doctype html>
 <html>
@@ -150,15 +159,7 @@ function buildHtml(payload: {
 
     <script>
       const payload = ${data};
-      const colors = {
-        entropy: "#0b7285",
-        perplexity: "#1971c2",
-        normalizedEntropy: "#2f9e44",
-        variance: "#e67700",
-        topKMass: "#e03131",
-        klDivergence: "#7048e8",
-        giniCoefficient: "#0c8599"
-      };
+      const colors = ${JSON.stringify(colors)};
 
       const state = {
         enabled: new Set(payload.series.map(s => s.key))
@@ -267,8 +268,88 @@ function buildHtml(payload: {
 </html>`;
 }
 
+function buildSvg(payload: {
+  title: string;
+  responseId: string;
+  positions: number[];
+  series: Array<{ key: string; values: number[] }>;
+}): string {
+  const width = 1200;
+  const height = 420;
+  const padding = { left: 60, right: 20, top: 30, bottom: 50 };
+  const plotW = width - padding.left - padding.right;
+  const plotH = height - padding.top - padding.bottom;
+  const colors = getColors();
+
+  const allValues = payload.series.flatMap((s) => s.values).filter((v) => Number.isFinite(v));
+  const minY = Math.min(...allValues);
+  const maxY = Math.max(...allValues);
+  const yRange = maxY - minY || 1;
+
+  const xs = payload.positions;
+  const minX = Math.min(...xs);
+  const maxX = Math.max(...xs);
+  const xRange = maxX - minX || 1;
+
+  const axis = `
+    <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${padding.top + plotH}" stroke="#ccc" />
+    <line x1="${padding.left}" y1="${padding.top + plotH}" x2="${padding.left + plotW}" y2="${padding.top + plotH}" stroke="#ccc" />
+    <text x="10" y="${padding.top + plotH}" font-size="12" fill="#666">${minY.toFixed(4)}</text>
+    <text x="10" y="${padding.top + 12}" font-size="12" fill="#666">${maxY.toFixed(4)}</text>
+    <text x="${padding.left}" y="${height - 12}" font-size="12" fill="#666">${minX}</text>
+    <text x="${padding.left + plotW - 14}" y="${height - 12}" font-size="12" fill="#666">${maxX}</text>
+  `;
+
+  const seriesLines = payload.series
+    .map((series) => {
+      const points = series.values
+        .map((value, idx) => {
+          if (!Number.isFinite(value)) return null;
+          const x = padding.left + ((xs[idx] - minX) / xRange) * plotW;
+          const y = padding.top + plotH - ((value - minY) / yRange) * plotH;
+          return `${x.toFixed(2)},${y.toFixed(2)}`;
+        })
+        .filter(Boolean)
+        .join(" ");
+      return `<polyline fill="none" stroke="${colors[series.key] ?? "#333"}" stroke-width="2" points="${points}" />`;
+    })
+    .join("\n");
+
+  const legendItems = payload.series
+    .map((series, idx) => {
+      const x = padding.left + (idx % 4) * 220;
+      const y = padding.top + plotH + 25 + Math.floor(idx / 4) * 16;
+      return `
+        <rect x="${x}" y="${y - 10}" width="10" height="10" fill="${colors[series.key] ?? "#333"}" />
+        <text x="${x + 16}" y="${y - 1}" font-size="12" fill="#333">${series.key}</text>
+      `;
+    })
+    .join("\n");
+
+  return `<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
+  <rect width="${width}" height="${height}" fill="#faf9f6" />
+  <text x="${padding.left}" y="20" font-size="16" fill="#111">Context Entropy Metrics</text>
+  <text x="${padding.left}" y="36" font-size="12" fill="#555">Response: ${payload.responseId}</text>
+  ${axis}
+  ${seriesLines}
+  ${legendItems}
+</svg>`;
+}
+
+function getColors(): Record<string, string> {
+  return {
+    entropy: "#0b7285",
+    perplexity: "#1971c2",
+    normalizedEntropy: "#2f9e44",
+    variance: "#e67700",
+    topKMass: "#e03131",
+    klDivergence: "#7048e8",
+    giniCoefficient: "#0c8599",
+  };
+}
+
 main().catch((error) => {
   console.error("Failed:", error);
   process.exit(1);
 });
-

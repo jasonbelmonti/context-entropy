@@ -70,6 +70,45 @@ The chosen token should be included as `logprob`, and alternative candidates as 
 
 When only top‑k logprobs are available, these metrics describe the truncated distribution.
 
+## Interpreting the Scores
+
+Use these metrics together rather than in isolation. The most reliable signals come from **trends** (spikes, plateaus, shifts) across tokens.
+
+**Entropy**  
+Higher entropy means the model is less confident about the next token. Sudden spikes often align with ambiguity, tool failures, or hallucination onset.
+
+**Perplexity**  
+`exp(entropy)` maps uncertainty to an “effective choice count.” It grows quickly, so compare changes within the same run rather than across different top‑k settings.
+
+**Normalized Entropy**  
+Useful for cross‑context comparison, but only meaningful when top‑k is consistent. A normalized value near 1.0 indicates a near‑uniform distribution over the returned candidates.
+
+**Variance**  
+Higher variance indicates a more peaked distribution (one token dominates). Low variance indicates many similarly likely alternatives.
+
+**Top‑K Mass**  
+Measures how much probability mass is captured by the returned candidates. Low top‑k mass means your metrics are based on a truncated tail and should be interpreted cautiously.
+
+**KL Divergence from Uniform**  
+High KL means strong deviation from uniform (confident). Low KL means the distribution is close to uniform (confused).
+
+**Gini Coefficient**  
+High Gini means probability is concentrated in a few tokens (confident). Low Gini means a more even distribution (uncertain).
+
+## Practical Patterns
+
+**Confident / factual tokens**  
+Low entropy + high KL/Gini + high top‑k mass.
+
+**Uncertain / open‑ended tokens**  
+High entropy + low KL/Gini + lower top‑k mass.
+
+**Misleading confidence**  
+Low entropy with low top‑k mass can indicate the model is very confident among a small candidate set but still missing a large probability tail.
+
+**Hallucination risk zones**  
+Look for sustained entropy spikes or rising entropy while top‑k mass drops.
+
 ## API Guide
 
 ### `createProvider`
@@ -138,6 +177,14 @@ bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.ht
 ```
 
 Open the generated HTML file in a browser to explore token-level metrics over time.
+
+Generate an SVG for embedding in docs:
+
+```bash
+bun run examples/plot-json.ts docs/plot-fixtures/low-entropy.json --format svg --out docs/assets/plot-low-entropy.svg
+```
+
+The repository includes synthetic fixtures in `docs/plot-fixtures/` for reproducible plots.
 
 ## End-to-End Examples
 
