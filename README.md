@@ -42,6 +42,17 @@ console.log("Response entropy:", metrics.responseLevel.entropy);
 console.log("Token-level confusion:", metrics.tokenLevel);
 ```
 
+## User Manual
+
+See `docs/user-manual.md` for a full guide, storage details, and troubleshooting.
+
+## Examples
+
+End-to-end examples are in `examples/`:
+- `examples/basic-usage.ts`
+- `examples/openai-end-to-end.ts`
+- `examples/offline-metrics.ts`
+
 ## Metrics
 
 Window- and response-level metrics are computed by aggregating token-level metrics over the selected span (not by pooling token distributions together).

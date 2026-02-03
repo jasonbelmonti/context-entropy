@@ -1,0 +1,150 @@
+# Context Entropy User Manual
+
+This manual explains how to use the `context-entropy` SDK in production, how the metrics are computed, and how to run end-to-end examples.
+
+## Requirements
+
+- Runtime: Bun is required for storage (`bun:sqlite`) and JSON export (`Bun.write`).
+- API keys: set `OPENAI_API_KEY` for OpenAI examples.
+
+If you only use `computeMetrics` on precomputed logprobs, Node.js is sufficient.
+
+## Getting Started (Logprobs Models)
+
+1. Choose a model that supports logprobs. If the provider does not return logprobs, `generateWithLogProbs` throws.
+2. Keep `temperature` low for reproducible diagnostics.
+3. Set `topK` between 5 and 20 to balance coverage and cost.
+4. If you only have top‑k logprobs, remember that entropy, KL, variance, and Gini reflect the truncated distribution.
+
+## Quick Start
+
+```ts
+import { createProvider, computeMetrics } from "context-entropy";
+
+const openai = createProvider("openai", {
+  apiKey: process.env.OPENAI_API_KEY!,
+});
+
+const response = await openai.generateWithLogProbs(
+  "What is the capital of France?",
+  { model: "gpt-4", topK: 20 }
+);
+
+const metrics = computeMetrics(response.tokens, {
+  granularity: ["token", "window", "response"],
+  windowSize: 5,
+});
+
+console.log(metrics.responseLevel);
+```
+
+## Provider Support
+
+### OpenAI
+
+`generateWithLogProbs` calls `chat.completions` with `logprobs: true`. Not all models expose logprobs, so ensure the model you choose supports it or the call will throw.
+
+### Anthropic
+
+Anthropic does not expose logprobs via the public API. The Anthropic adapter is included for parity, but `generateWithLogProbs` throws an error.
+
+## Token Logprob Format
+
+`computeMetrics` expects a list of tokens with log probabilities:
+
+```ts
+type TokenLogProb = {
+  token: string;
+  logprob: number;
+  topAlternatives?: Array<{ token: string; logprob: number }>;
+};
+```
+
+The chosen token should be included as `logprob`, and alternative candidates as `topAlternatives`.
+
+## Metric Semantics
+
+- Entropy, KL divergence, variance, and Gini are computed on a normalized distribution of the available logprobs (typically top‑k).
+- Top‑k mass is the **raw** probability mass in the returned candidates and indicates how much of the total distribution is covered.
+- Window and response metrics are computed by aggregating token‑level metrics, not by pooling token distributions.
+
+When only top‑k logprobs are available, these metrics describe the truncated distribution.
+
+## API Guide
+
+### `createProvider`
+
+```ts
+const openai = createProvider("openai", { apiKey: process.env.OPENAI_API_KEY! });
+```
+
+### `generateWithLogProbs`
+
+```ts
+const response = await openai.generateWithLogProbs(prompt, {
+  model: "gpt-4",
+  maxTokens: 128,
+  temperature: 0.2,
+  topK: 20,
+});
+```
+
+### `computeMetrics`
+
+```ts
+const metrics = computeMetrics(tokens, {
+  granularity: ["token", "window", "response"],
+  windowSize: 5,
+  metrics: ["entropy", "perplexity", "topk"],
+});
+```
+
+If `metrics` is provided, unselected metrics are returned as `NaN`.
+
+## Storage
+
+```ts
+import {
+  openDatabase,
+  saveBenchmarkRun,
+  saveResponse,
+  saveTokenMetrics,
+  saveAggregateMetrics,
+} from "context-entropy";
+```
+
+Benchmark definitions must be JSON‑serializable. `Map` values are stored as:
+
+```json
+{ "__type": "Map", "entries": [["key", "value"]] }
+```
+
+Function-based strategies are not serializable and will throw.
+
+## JSON Export
+
+```ts
+import { exportToJSON } from "context-entropy";
+
+await exportToJSON(benchmarkResult, "./context-entropy.json");
+```
+
+## End-to-End Examples
+
+- `examples/basic-usage.ts`: minimal OpenAI usage
+- `examples/openai-end-to-end.ts`: OpenAI -> metrics -> SQLite -> JSON
+- `examples/offline-metrics.ts`: no API calls; compute metrics from synthetic logprobs
+
+Run examples with:
+
+```bash
+bun run examples/basic-usage.ts
+bun run examples/openai-end-to-end.ts
+bun run examples/offline-metrics.ts
+```
+
+## Troubleshooting
+
+- **Missing logprobs**: OpenAI models that don’t support logprobs will fail. Use a model that supports logprobs or switch to offline analysis.
+- **All NaN metrics**: You likely passed `metrics` and excluded the metric you’re inspecting.
+- **Zero tokens**: `generateWithLogProbs` returned no tokens; check the response or prompt.
