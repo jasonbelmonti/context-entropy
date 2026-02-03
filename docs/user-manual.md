@@ -129,11 +129,22 @@ import { exportToJSON } from "context-entropy";
 await exportToJSON(benchmarkResult, "./context-entropy.json");
 ```
 
+## Plotting Metrics Over a Response
+
+Generate a standalone HTML plot from `context-entropy.json`:
+
+```bash
+bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.html
+```
+
+Open the generated HTML file in a browser to explore token-level metrics over time.
+
 ## End-to-End Examples
 
 - `examples/basic-usage.ts`: minimal OpenAI usage
 - `examples/openai-end-to-end.ts`: OpenAI -> metrics -> SQLite -> JSON
 - `examples/offline-metrics.ts`: no API calls; compute metrics from synthetic logprobs
+- `examples/plot-json.ts`: generate an HTML chart from `context-entropy.json`
 
 Run examples with:
 
@@ -141,6 +152,7 @@ Run examples with:
 bun run examples/basic-usage.ts
 bun run examples/openai-end-to-end.ts
 bun run examples/offline-metrics.ts
+bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.html
 ```
 
 ## Troubleshooting

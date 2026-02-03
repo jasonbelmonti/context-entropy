@@ -52,6 +52,7 @@ End-to-end examples are in `examples/`:
 - `examples/basic-usage.ts`
 - `examples/openai-end-to-end.ts`
 - `examples/offline-metrics.ts`
+- `examples/plot-json.ts`
 
 ## Metrics
 
