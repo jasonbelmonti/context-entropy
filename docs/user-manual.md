@@ -185,6 +185,57 @@ If your heatmap appears truncated, increase `CONTEXT_ENTROPY_MAX_TOKENS` when ge
 
 In the HTML plot, you can switch the heatmap metric (entropy, perplexity, Gini, etc.) from the dropdown above the heatmap.
 
+## Benchmarking & Evaluation
+
+Use the benchmark runner to:
+1. Run N generations per prompt.
+2. Aggregate metrics across runs.
+3. Correlate those metrics with evaluation scores.
+
+Example:
+
+```bash
+bun run examples/benchmark-eval.ts
+bun run examples/plot-benchmark.ts benchmark-results.json --out benchmark-results.plot.html
+```
+
+The benchmark JSON includes:
+- `responses[]` with per-run metrics and `evalScore`
+- `aggregates` with per‑prompt averages and correlations
+
+Note: eval scores are stored in the JSON export. The SQLite schema does not currently persist evaluation scores.
+
+Benchmark definition fields that matter for evaluation:
+
+```ts
+const definition: BenchmarkDefinition = {
+  name: "My Benchmark",
+  description: "Compare prompt variants and models",
+  prompts: [
+    { id: "baseline", prompt: "Q: ...", variant: "baseline" },
+    { id: "contextual", prompt: "Context... Q: ...", variant: "contextual" },
+  ],
+  providers: ["openai"],
+  models: [{ provider: "openai", model: "gpt-4", name: "gpt-4" }],
+  runsPerPrompt: 5,
+  concurrency: 2,
+  hallucinationDetection: { type: "manual", groundTruth: new Map() },
+};
+```
+
+If you need a custom evaluator, pass it into `runBenchmark`:
+
+```ts
+const result = await runBenchmark(definition, {
+  providerConfigs: { openai: { apiKey: process.env.OPENAI_API_KEY! } },
+  evaluator: async ({ response, promptId }) => {
+    const isCorrect = response.includes("Paris");
+    return { score: isCorrect ? 1 : 0, label: isCorrect ? "correct" : "incorrect" };
+  },
+  evaluatorId: "contains-ground-truth",
+});
+```
+
 Generate an SVG for embedding in docs:
 
 ```bash

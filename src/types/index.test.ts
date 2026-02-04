@@ -14,6 +14,10 @@ import type {
   BenchmarkDefinition,
   BenchmarkResult,
   ResponseResult,
+  BenchmarkModel,
+  EvaluationResult,
+  BenchmarkAggregate,
+  AggregateStat,
 } from './index';
 
 test("adapter types are properly exported", () => {
@@ -160,6 +164,13 @@ test("benchmark types are properly exported", () => {
     prompts: [prompt],
     hallucinationDetection: manualStrategy,
     providers: ["anthropic", "openai"],
+    models: [
+      {
+        provider: "openai",
+        model: "gpt-4",
+        name: "gpt-4",
+      },
+    ],
     concurrency: 2,
   };
 
@@ -168,11 +179,17 @@ test("benchmark types are properly exported", () => {
   const responseResult: ResponseResult = {
     id: "response-1",
     promptId: "test-1",
+    prompt: "What is 2+2?",
+    variant: "baseline",
     provider: "anthropic",
     model: "claude-3-5-sonnet",
+    runIndex: 0,
     content: "4",
     isHallucination: false,
     hallucinationScore: 0.0,
+    evalScore: 1,
+    evalLabel: "correct",
+    evalMetadata: { strict: true },
     metrics: {
       tokenLevel: [],
       windowLevel: [],
@@ -199,10 +216,48 @@ test("benchmark types are properly exported", () => {
     runId: "run-1",
     benchmarkName: "Test Benchmark",
     timestamp: Date.now(),
+    runsPerPrompt: 2,
+    evaluatorId: "exact-match",
+    aggregates: {
+      byPrompt: [
+        {
+          promptId: "test-1",
+          prompt: "What is 2+2?",
+          variant: "baseline",
+          provider: "anthropic",
+          model: "claude-3-5-sonnet",
+          runs: 1,
+          eval: { avg: 1, stdDev: 0, min: 1, max: 1 },
+          metrics: {
+            entropy: { avg: 0.5, stdDev: 0, min: 0.5, max: 0.5 },
+          },
+        },
+      ],
+      correlations: { entropy: 1 },
+    },
     responses: [responseResult],
   };
 
   expect(result.runId).toBe("run-1");
+
+  const benchmarkModel: BenchmarkModel = {
+    provider: "openai",
+    model: "gpt-4",
+    name: "gpt-4",
+  };
+  expect(benchmarkModel.provider).toBe("openai");
+
+  const evaluationResult: EvaluationResult = { score: 1, label: "pass" };
+  expect(evaluationResult.score).toBe(1);
+
+  const aggregateStat: AggregateStat = { avg: 1, stdDev: 0, min: 1, max: 1 };
+  expect(aggregateStat.avg).toBe(1);
+
+  const aggregate: BenchmarkAggregate = {
+    byPrompt: [],
+    correlations: {},
+  };
+  expect(Array.isArray(aggregate.byPrompt)).toBe(true);
 });
 
 test("types support proper type narrowing for discriminated unions", () => {

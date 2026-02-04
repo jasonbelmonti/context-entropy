@@ -53,6 +53,8 @@ End-to-end examples are in `examples/`:
 - `examples/openai-end-to-end.ts`
 - `examples/offline-metrics.ts`
 - `examples/plot-json.ts`
+- `examples/benchmark-eval.ts`
+- `examples/plot-benchmark.ts`
 
 ## Plot Examples
 
@@ -102,6 +104,15 @@ If you pass `metrics` in `computeMetrics`, unselected metrics are returned as `N
 ## Interpreting Scores
 
 For a deeper guide with interpretation patterns and caveats, see `docs/user-manual.md`.
+
+## Benchmarking & Evaluation
+
+You can run N generations per prompt, compute aggregate metrics, and correlate them with eval scores:
+
+```bash
+bun run examples/benchmark-eval.ts
+bun run examples/plot-benchmark.ts benchmark-results.json --out benchmark-results.plot.html
+```
 
 ### KL Divergence from Uniform
 Distance from maximum confusion (uniform distribution)

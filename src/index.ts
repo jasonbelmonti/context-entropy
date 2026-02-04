@@ -2,6 +2,7 @@
 export * from "./types";
 export * from "./adapters";
 export * from "./metrics";
+export * from "./benchmark";
 export * from "./storage";
 
 // Re-export key functions for convenience

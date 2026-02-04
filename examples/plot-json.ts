@@ -6,6 +6,8 @@ type BenchmarkResult = {
     promptId?: string;
     prompt?: string;
     promptText?: string;
+    provider?: string;
+    model?: string;
     metrics: {
       tokenLevel: Array<Record<string, number>>;
     };
@@ -90,6 +92,8 @@ async function main() {
     title: `Context Entropy Plot (${basename(inputPath)})`,
     responseId: response.id,
     prompt: promptText,
+    model: response.model,
+    provider: response.provider,
     positions,
     tokens,
     series,
@@ -107,6 +111,8 @@ function buildHtml(payload: {
   title: string;
   responseId: string;
   prompt?: string;
+  model?: string;
+  provider?: string;
   positions: number[];
   tokens: string[];
   series: Array<{ key: string; values: number[] }>;
@@ -231,6 +237,7 @@ function buildHtml(payload: {
   <body>
     <h1>Context Entropy Metrics</h1>
     <div class="meta">Response: ${payload.responseId}</div>
+    <div class="meta">Model: ${payload.model ?? "unknown"} | Provider: ${payload.provider ?? "unknown"}</div>
     <div class="prompt" id="prompt"></div>
     <div class="controls" id="controls"></div>
     <div class="chart-wrap">
@@ -445,6 +452,8 @@ function buildSvg(payload: {
   title: string;
   responseId: string;
   prompt?: string;
+  model?: string;
+  provider?: string;
   positions: number[];
   tokens: string[];
   series: Array<{ key: string; values: number[] }>;
@@ -453,7 +462,7 @@ function buildSvg(payload: {
   const padding = { left: 60, right: 20 };
   const chart = {
     x: padding.left,
-    y: 70,
+    y: 90,
     width: width - padding.left - padding.right,
     height: 260,
   };
@@ -513,13 +522,15 @@ function buildSvg(payload: {
   const heatmap = buildHeatmapSvg(payload.tokens, heatmapMetric, chart.x, heatmapStartY, width - padding.right);
   const height = heatmapStartY + heatmap.height + 30;
   const promptLine = payload.prompt ? truncateText(payload.prompt, 140) : "Prompt not found";
+  const modelLine = `${payload.model ?? "unknown"} (${payload.provider ?? "unknown"})`;
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="#faf9f6" />
   <text x="${chart.x}" y="24" font-size="16" fill="#111">Context Entropy Metrics</text>
   <text x="${chart.x}" y="40" font-size="12" fill="#555">Response: ${payload.responseId}</text>
-  <text x="${chart.x}" y="54" font-size="12" fill="#555">Prompt: ${escapeXml(promptLine)}</text>
+  <text x="${chart.x}" y="54" font-size="12" fill="#555">Model: ${escapeXml(modelLine)}</text>
+  <text x="${chart.x}" y="68" font-size="12" fill="#555">Prompt: ${escapeXml(promptLine)}</text>
   ${axis}
   ${seriesLines}
   ${legendItems}
