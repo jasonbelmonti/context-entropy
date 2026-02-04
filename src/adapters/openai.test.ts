@@ -40,29 +40,31 @@ test("OpenAIAdapter - basic generation with logprobs", async () => {
   expect(result.tokens[0].topAlternatives).toHaveLength(1);
 });
 
-test("OpenAIAdapter - uses max_completion_tokens for gpt-5 models", async () => {
+test("OpenAIAdapter - uses Responses API for gpt-5 models", async () => {
   let captured: any;
   const mockGenerate = mock(async (payload: any) => {
     captured = payload;
     return {
-      choices: [
+      output: [
         {
-          message: {
-            content: "Paris",
-            role: "assistant" as const,
-          },
-          logprobs: {
-            content: [
-              {
-                token: "Paris",
-                logprob: -0.1,
-                top_logprobs: [
-                  { token: "Paris", logprob: -0.1 },
-                  { token: "France", logprob: -2.3 },
-                ],
-              },
-            ],
-          },
+          type: "message",
+          role: "assistant",
+          content: [
+            {
+              type: "output_text",
+              text: "Paris",
+              logprobs: [
+                {
+                  token: "Paris",
+                  logprob: -0.1,
+                  top_logprobs: [
+                    { token: "Paris", logprob: -0.1 },
+                    { token: "France", logprob: -2.3 },
+                  ],
+                },
+              ],
+            },
+          ],
         },
       ],
       model: "gpt-5.2",
@@ -70,16 +72,20 @@ test("OpenAIAdapter - uses max_completion_tokens for gpt-5 models", async () => 
   });
 
   const adapter = new OpenAIAdapter({ apiKey: "test-key" });
-  (adapter as any).client.chat.completions.create = mockGenerate;
+  (adapter as any).client.responses.create = mockGenerate;
 
-  await adapter.generateWithLogProbs("What is the capital of France?", {
+  const result = await adapter.generateWithLogProbs("What is the capital of France?", {
     model: "gpt-5.2",
-    topK: 5,
+    topK: 25,
     maxTokens: 42,
   });
 
-  expect(captured.max_completion_tokens).toBe(42);
+  expect(captured.max_output_tokens).toBe(42);
   expect(captured.max_tokens).toBeUndefined();
+  expect(captured.max_completion_tokens).toBeUndefined();
+  expect(captured.include).toEqual(["message.output_text.logprobs"]);
+  expect(captured.top_logprobs).toBe(20);
+  expect(result.metadata.api).toBe("responses");
 });
 
 test("OpenAIAdapter - clamps top_logprobs to 5", async () => {

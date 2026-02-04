@@ -13,7 +13,7 @@ If you only use `computeMetrics` on precomputed logprobs, Node.js is sufficient.
 
 1. Choose a model that supports logprobs. If the provider does not return logprobs, `generateWithLogProbs` throws.
 2. Keep `temperature` low for reproducible diagnostics.
-3. Set `topK` between 5 and 20 to balance coverage and cost.
+3. Set `topK` between 5 and 20 to balance coverage and cost. Chat models cap `topK` at 5, while the Responses API allows up to 20.
 4. If you only have top‑k logprobs, remember that entropy, KL, variance, and Gini reflect the truncated distribution.
 
 ## Quick Start
@@ -42,7 +42,7 @@ console.log(metrics.responseLevel);
 
 ### OpenAI
 
-`generateWithLogProbs` calls `chat.completions` with `logprobs: true`. Not all models expose logprobs, so ensure the model you choose supports it or the call will throw.
+`generateWithLogProbs` uses `chat.completions` for chat-capable models and automatically switches to the Responses API for GPT‑5 and o‑series models (you can override with `useResponses`). Not all models expose logprobs, so ensure the model you choose supports it or the call will throw.
 
 ### Anthropic
 
@@ -130,6 +130,18 @@ const response = await openai.generateWithLogProbs(prompt, {
 });
 ```
 
+For GPT‑5 / o‑series models, either rely on auto‑detection or force the Responses API:
+
+```ts
+const response = await openai.generateWithLogProbs(prompt, {
+  model: "gpt-5.2",
+  useResponses: true,
+  maxTokens: 128,
+  temperature: 0.2,
+  topK: 20,
+});
+```
+
 ### `computeMetrics`
 
 ```ts
@@ -207,7 +219,7 @@ Note: eval scores are stored in the JSON export. The SQLite schema does not curr
 
 ### Model comparability caveats
 
-- OpenAI's `top_logprobs` is capped at 5 for some models. The adapter clamps `topK` to 5 and records `topKRequested` vs `topKUsed` in `generationMetadata`.
+- OpenAI's `top_logprobs` is capped at 5 for chat models, while the Responses API allows up to 20. The adapter clamps `topK` and records `topKRequested` vs `topKUsed` in `generationMetadata`.
 - For fair comparisons, align `topK` across models to the lowest supported limit and filter out runs with mismatched `topKUsed`.
 - If you see intermittent `server_error` responses, the adapter retries automatically with backoff. Persistent 500s usually indicate a model/parameter mismatch (e.g., unsupported logprobs).
 

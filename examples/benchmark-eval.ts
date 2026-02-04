@@ -49,6 +49,9 @@ async function main() {
         provider: "openai",
         model: "gpt-5.2",
         name: "gpt-5.2",
+        options: {
+          useResponses: true,
+        },
       },
     ],
     concurrency: 2,

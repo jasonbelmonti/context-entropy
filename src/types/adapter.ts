@@ -3,6 +3,7 @@ export interface GenerateOptions {
   temperature?: number;
   maxTokens?: number;
   topK?: number;
+  useResponses?: boolean;
 }
 
 export interface TokenLogProb {
@@ -22,6 +23,7 @@ export interface LogProbsResponse {
     topKRequested?: number;
     topKUsed?: number;
     maxTokensRequested?: number;
+    api?: "chat" | "responses";
   };
 }
 
