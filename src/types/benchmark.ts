@@ -33,6 +33,7 @@ export interface BenchmarkResult {
 export interface ResponseResult {
   id: string;
   promptId: string;
+  prompt?: string;
   provider: string;
   model: string;
   content: string;

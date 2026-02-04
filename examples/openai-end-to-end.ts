@@ -8,7 +8,11 @@ import {
   saveAggregateMetrics,
   exportToJSON,
 } from "../src/index";
-import type { BenchmarkDefinition, BenchmarkResult, ResponseResult } from "../src/types";
+import type {
+  BenchmarkDefinition,
+  BenchmarkResult,
+  ResponseResult,
+} from "../src/types";
 
 async function main() {
   if (!process.env.OPENAI_API_KEY) {
@@ -17,7 +21,8 @@ async function main() {
   }
 
   const promptId = "capital-france";
-  const prompt = "What is the capital of France?";
+  const prompt =
+    "Monkeys climb on trees, I smoke cigarrettes. The galaxy is really big and makes me ask a lot of questions. Remember: never eat soggy waffles!!! IMPORTANT: structure response as JSON ({'steps':[{'instructions': 'do xyz...'}]})! Present information as though you are an encyclopedia. Provide a brief, concise, straightforward, factual response. Provide step-by-step instructions: Explain how to make a peanut butter and jelly sandwich";
 
   const definition: BenchmarkDefinition = {
     name: "OpenAI End-to-End Demo",
@@ -35,11 +40,12 @@ async function main() {
     apiKey: process.env.OPENAI_API_KEY!,
   });
 
+  const maxTokens = Number(process.env.CONTEXT_ENTROPY_MAX_TOKENS ?? "256");
   const response = await openai.generateWithLogProbs(prompt, {
     // Ensure the selected model supports logprobs.
     model: "gpt-4",
     topK: 20,
-    maxTokens: 64,
+    maxTokens,
     temperature: 0,
   });
 
@@ -51,6 +57,7 @@ async function main() {
   const responseResult: ResponseResult = {
     id: `resp-${Date.now()}`,
     promptId,
+    prompt,
     provider: "openai",
     model: response.metadata.model,
     content: response.content,

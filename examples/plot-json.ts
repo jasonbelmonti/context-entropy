@@ -76,7 +76,6 @@ async function main() {
   const metrics = ["entropy", "perplexity", "normalizedEntropy", "variance", "topKMass", "klDivergence", "giniCoefficient"];
   const positions = tokenLevel.map((t) => Number(t.position ?? 0));
   const tokens = tokenLevel.map((t) => String(t.token ?? ""));
-  const entropies = tokenLevel.map((t) => Number(t.entropy));
   const series = metrics.map((key) => ({
     key,
     values: tokenLevel.map((t) => Number(t[key])),
@@ -93,7 +92,6 @@ async function main() {
     prompt: promptText,
     positions,
     tokens,
-    entropies,
     series,
   };
 
@@ -111,7 +109,6 @@ function buildHtml(payload: {
   prompt?: string;
   positions: number[];
   tokens: string[];
-  entropies: number[];
   series: Array<{ key: string; values: number[] }>;
 }): string {
   const colors = getColors();
@@ -172,6 +169,13 @@ function buildHtml(payload: {
         font-size: 12px;
         color: #555;
         margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .heatmap-title select {
+        font-size: 12px;
+        padding: 2px 6px;
       }
       .token-row {
         display: flex;
@@ -234,7 +238,10 @@ function buildHtml(payload: {
       <div class="legend" id="legend"></div>
     </div>
     <div class="heatmap">
-      <div class="heatmap-title">Token Entropy Heatmap</div>
+      <div class="heatmap-title">
+        <span id="heatmap-label">Token Heatmap</span>
+        <select id="heatmap-metric"></select>
+      </div>
       <div class="token-row" id="heatmap"></div>
       <div class="legend-bar"></div>
       <div class="legend-labels">
@@ -255,6 +262,8 @@ function buildHtml(payload: {
       const legend = document.getElementById("legend");
       const promptEl = document.getElementById("prompt");
       const heatmapEl = document.getElementById("heatmap");
+      const heatmapMetric = document.getElementById("heatmap-metric");
+      const heatmapLabel = document.getElementById("heatmap-label");
 
       if (payload.prompt) {
         promptEl.textContent = payload.prompt;
@@ -262,15 +271,14 @@ function buildHtml(payload: {
         promptEl.textContent = "Prompt not found. Provide --prompt or include it in the JSON.";
       }
 
-      const entropyValues = payload.entropies.filter(v => Number.isFinite(v));
-      const minEntropy = Math.min(...entropyValues);
-      const maxEntropy = Math.max(...entropyValues);
-      document.getElementById("legend-min").textContent = minEntropy.toFixed(4);
-      document.getElementById("legend-max").textContent = maxEntropy.toFixed(4);
+      function getSeriesValues(key) {
+        const series = payload.series.find(s => s.key === key);
+        return series ? series.values.map(v => Number(v)) : [];
+      }
 
-      function colorForEntropy(value) {
+      function colorForValue(value, minValue, maxValue) {
         if (!Number.isFinite(value)) return "rgba(0,0,0,0.1)";
-        const t = (value - minEntropy) / ((maxEntropy - minEntropy) || 1);
+        const t = (value - minValue) / ((maxValue - minValue) || 1);
         const start = [11, 114, 133];
         const end = [224, 49, 49];
         const r = Math.round(start[0] + (end[0] - start[0]) * t);
@@ -287,18 +295,51 @@ function buildHtml(payload: {
         return luminance > 0.6 ? "#111" : "#fff";
       }
 
-      payload.tokens.forEach((token, idx) => {
-        const entropy = payload.entropies[idx];
-        const span = document.createElement("span");
-        span.className = "token";
-        const normalized = token.replace(/ /g, "\\u00a0");
-        span.textContent = normalized || "∅";
-        const color = colorForEntropy(entropy);
-        span.style.background = color;
-        span.style.color = textColorForBackground(color);
-        span.title = \`#\${idx} \\\"\\${token}\\\"\\nentropy: \${entropy.toFixed(6)}\`;
-        heatmapEl.appendChild(span);
+      function formatToken(token) {
+        if (!token) return "∅";
+        return token
+          .replace(/\\n/g, "⏎")
+          .replace(/\\t/g, "⇥")
+          .replace(/ /g, "\\u00a0");
+      }
+
+      payload.series.forEach(series => {
+        const opt = document.createElement("option");
+        opt.value = series.key;
+        opt.textContent = series.key;
+        heatmapMetric.appendChild(opt);
       });
+
+      function renderHeatmap(metricKey) {
+        const values = getSeriesValues(metricKey);
+        const finiteValues = values.filter(v => Number.isFinite(v));
+        const minValue = Math.min(...finiteValues);
+        const maxValue = Math.max(...finiteValues);
+
+        document.getElementById("legend-min").textContent = minValue.toFixed(4);
+        document.getElementById("legend-max").textContent = maxValue.toFixed(4);
+        heatmapLabel.textContent = "Token Heatmap (" + metricKey + ")";
+
+        heatmapEl.innerHTML = "";
+        payload.tokens.forEach((token, idx) => {
+          const value = values[idx];
+          const span = document.createElement("span");
+          span.className = "token";
+          span.textContent = formatToken(token);
+          const color = colorForValue(value, minValue, maxValue);
+          span.style.background = color;
+          span.style.color = textColorForBackground(color);
+          span.title = "#" + idx + " \\"" + token + "\\"\\n" + metricKey + ": " + value.toFixed(6);
+          heatmapEl.appendChild(span);
+        });
+      }
+
+      const defaultMetric = payload.series.some(s => s.key === "entropy") ? "entropy" : payload.series[0].key;
+      heatmapMetric.value = defaultMetric;
+      heatmapMetric.addEventListener("change", () => {
+        renderHeatmap(heatmapMetric.value);
+      });
+      renderHeatmap(defaultMetric);
 
       payload.series.forEach(series => {
         const label = document.createElement("label");
@@ -406,14 +447,18 @@ function buildSvg(payload: {
   prompt?: string;
   positions: number[];
   tokens: string[];
-  entropies: number[];
   series: Array<{ key: string; values: number[] }>;
 }): string {
   const width = 1200;
-  const height = 560;
-  const padding = { left: 60, right: 20, top: 60, bottom: 200 };
-  const plotW = width - padding.left - padding.right;
-  const plotH = height - padding.top - padding.bottom;
+  const padding = { left: 60, right: 20 };
+  const chart = {
+    x: padding.left,
+    y: 70,
+    width: width - padding.left - padding.right,
+    height: 260,
+  };
+  const plotW = chart.width;
+  const plotH = chart.height;
   const colors = getColors();
 
   const allValues = payload.series.flatMap((s) => s.values).filter((v) => Number.isFinite(v));
@@ -427,12 +472,12 @@ function buildSvg(payload: {
   const xRange = maxX - minX || 1;
 
   const axis = `
-    <line x1="${padding.left}" y1="${padding.top}" x2="${padding.left}" y2="${padding.top + plotH}" stroke="#ccc" />
-    <line x1="${padding.left}" y1="${padding.top + plotH}" x2="${padding.left + plotW}" y2="${padding.top + plotH}" stroke="#ccc" />
-    <text x="10" y="${padding.top + plotH}" font-size="12" fill="#666">${minY.toFixed(4)}</text>
-    <text x="10" y="${padding.top + 12}" font-size="12" fill="#666">${maxY.toFixed(4)}</text>
-    <text x="${padding.left}" y="${height - 12}" font-size="12" fill="#666">${minX}</text>
-    <text x="${padding.left + plotW - 14}" y="${height - 12}" font-size="12" fill="#666">${maxX}</text>
+    <line x1="${chart.x}" y1="${chart.y}" x2="${chart.x}" y2="${chart.y + plotH}" stroke="#ccc" />
+    <line x1="${chart.x}" y1="${chart.y + plotH}" x2="${chart.x + plotW}" y2="${chart.y + plotH}" stroke="#ccc" />
+    <text x="10" y="${chart.y + plotH}" font-size="12" fill="#666">${minY.toFixed(4)}</text>
+    <text x="10" y="${chart.y + 12}" font-size="12" fill="#666">${maxY.toFixed(4)}</text>
+    <text x="${chart.x}" y="${chart.y + plotH + 30}" font-size="12" fill="#666">${minX}</text>
+    <text x="${chart.x + plotW - 14}" y="${chart.y + plotH + 30}" font-size="12" fill="#666">${maxX}</text>
   `;
 
   const seriesLines = payload.series
@@ -440,8 +485,8 @@ function buildSvg(payload: {
       const points = series.values
         .map((value, idx) => {
           if (!Number.isFinite(value)) return null;
-          const x = padding.left + ((xs[idx] - minX) / xRange) * plotW;
-          const y = padding.top + plotH - ((value - minY) / yRange) * plotH;
+          const x = chart.x + ((xs[idx] - minX) / xRange) * plotW;
+          const y = chart.y + plotH - ((value - minY) / yRange) * plotH;
           return `${x.toFixed(2)},${y.toFixed(2)}`;
         })
         .filter(Boolean)
@@ -452,8 +497,8 @@ function buildSvg(payload: {
 
   const legendItems = payload.series
     .map((series, idx) => {
-      const x = padding.left + (idx % 4) * 220;
-      const y = padding.top + plotH + 25 + Math.floor(idx / 4) * 16;
+      const x = chart.x + (idx % 4) * 220;
+      const y = chart.y + plotH + 35 + Math.floor(idx / 4) * 16;
       return `
         <rect x="${x}" y="${y - 10}" width="10" height="10" fill="${colors[series.key] ?? "#333"}" />
         <text x="${x + 16}" y="${y - 1}" font-size="12" fill="#333">${series.key}</text>
@@ -461,19 +506,24 @@ function buildSvg(payload: {
     })
     .join("\n");
 
-  const heatmap = buildHeatmapSvg(payload, padding.left, padding.top + plotH + 60, width - padding.right);
+  const legendRows = Math.ceil(payload.series.length / 4);
+  const legendHeight = legendRows * 16;
+  const heatmapStartY = chart.y + plotH + 35 + legendHeight + 20;
+  const heatmapMetric = getSeriesValues(payload.series, "entropy") ?? payload.series[0].values;
+  const heatmap = buildHeatmapSvg(payload.tokens, heatmapMetric, chart.x, heatmapStartY, width - padding.right);
+  const height = heatmapStartY + heatmap.height + 30;
   const promptLine = payload.prompt ? truncateText(payload.prompt, 140) : "Prompt not found";
 
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="#faf9f6" />
-  <text x="${padding.left}" y="24" font-size="16" fill="#111">Context Entropy Metrics</text>
-  <text x="${padding.left}" y="40" font-size="12" fill="#555">Response: ${payload.responseId}</text>
-  <text x="${padding.left}" y="54" font-size="12" fill="#555">Prompt: ${escapeXml(promptLine)}</text>
+  <text x="${chart.x}" y="24" font-size="16" fill="#111">Context Entropy Metrics</text>
+  <text x="${chart.x}" y="40" font-size="12" fill="#555">Response: ${payload.responseId}</text>
+  <text x="${chart.x}" y="54" font-size="12" fill="#555">Prompt: ${escapeXml(promptLine)}</text>
   ${axis}
   ${seriesLines}
   ${legendItems}
-  ${heatmap}
+  ${heatmap.svg}
 </svg>`;
 }
 
@@ -500,32 +550,35 @@ function findPromptById(data: BenchmarkResult, promptId?: string): string | unde
 }
 
 function buildHeatmapSvg(
-  payload: { tokens: string[]; entropies: number[] },
+  tokens: string[],
+  values: number[],
   startX: number,
   startY: number,
   maxX: number
-): string {
+): { svg: string; height: number } {
   const rowHeight = 22;
   const padding = 4;
-  const minEntropy = Math.min(...payload.entropies.filter(v => Number.isFinite(v)));
-  const maxEntropy = Math.max(...payload.entropies.filter(v => Number.isFinite(v)));
+  const minValue = Math.min(...values.filter(v => Number.isFinite(v)));
+  const maxValue = Math.max(...values.filter(v => Number.isFinite(v)));
   let x = startX;
   let y = startY;
+  let rows = 1;
   const elements: string[] = [];
 
-  payload.tokens.forEach((token, idx) => {
-    const entropy = payload.entropies[idx];
+  tokens.forEach((token, idx) => {
+    const value = values[idx];
     const width = Math.max(28, token.length * 7 + 12);
     if (x + width > maxX) {
       x = startX;
       y += rowHeight + 4;
+      rows += 1;
     }
-    const color = colorForEntropy(entropy, minEntropy, maxEntropy);
+    const color = colorForEntropy(value, minValue, maxValue);
     elements.push(
       `<rect x="${x}" y="${y}" width="${width}" height="${rowHeight}" rx="4" ry="4" fill="${color}" stroke="rgba(0,0,0,0.08)"/>`
     );
     const textColor = textColorForBackground(color);
-    const tokenText = escapeXml(token || "∅");
+    const tokenText = escapeXml(formatTokenLabel(token));
     elements.push(
       `<text x="${x + padding}" y="${y + rowHeight - 6}" font-size="12" fill="${textColor}">${tokenText}</text>`
     );
@@ -533,10 +586,10 @@ function buildHeatmapSvg(
   });
 
   elements.push(
-    `<text x="${startX}" y="${y + rowHeight + 18}" font-size="11" fill="#666">Token entropy heatmap (low → high)</text>`
+    `<text x="${startX}" y="${y + rowHeight + 18}" font-size="11" fill="#666">Token heatmap (entropy, low → high)</text>`
   );
-
-  return elements.join("\n");
+  const height = rows * (rowHeight + 4) + 28;
+  return { svg: elements.join("\n"), height };
 }
 
 function colorForEntropy(value: number, min: number, max: number): string {
@@ -570,6 +623,16 @@ function escapeXml(input: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+function getSeriesValues(series: Array<{ key: string; values: number[] }>, key: string): number[] | null {
+  const match = series.find((item) => item.key === key);
+  return match ? match.values.map((value) => Number(value)) : null;
+}
+
+function formatTokenLabel(token: string): string {
+  if (!token) return "∅";
+  return token.replace(/\n/g, "⏎").replace(/\t/g, "⇥").replace(/ /g, "\u00a0");
 }
 
 main().catch((error) => {

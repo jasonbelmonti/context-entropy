@@ -27,7 +27,7 @@ const openai = createProvider("openai", {
 
 const response = await openai.generateWithLogProbs(
   "What is the capital of France?",
-  { model: "gpt-4", topK: 20 }
+  { model: "gpt-4", topK: 20 },
 );
 
 const metrics = computeMetrics(response.tokens, {
@@ -114,7 +114,9 @@ Look for sustained entropy spikes or rising entropy while top‑k mass drops.
 ### `createProvider`
 
 ```ts
-const openai = createProvider("openai", { apiKey: process.env.OPENAI_API_KEY! });
+const openai = createProvider("openai", {
+  apiKey: process.env.OPENAI_API_KEY!,
+});
 ```
 
 ### `generateWithLogProbs`
@@ -179,6 +181,10 @@ bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.ht
 Open the generated HTML file in a browser to explore token-level metrics over time.
 The heatmap colors tokens by entropy (cool = low, warm = high) to surface uncertainty spikes.
 
+If your heatmap appears truncated, increase `CONTEXT_ENTROPY_MAX_TOKENS` when generating JSON.
+
+In the HTML plot, you can switch the heatmap metric (entropy, perplexity, Gini, etc.) from the dropdown above the heatmap.
+
 Generate an SVG for embedding in docs:
 
 ```bash
@@ -192,6 +198,8 @@ If your JSON export does not include the prompt text, you can provide it manuall
 ```bash
 bun run examples/plot-json.ts context-entropy.json --prompt-file prompt.txt --out context-entropy.plot.html
 ```
+
+If you generate JSON with `examples/openai-end-to-end.ts`, the prompt is included automatically.
 
 ## End-to-End Examples
 
@@ -207,6 +215,12 @@ bun run examples/basic-usage.ts
 bun run examples/openai-end-to-end.ts
 bun run examples/offline-metrics.ts
 bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.html
+```
+
+To increase the response length for plotting:
+
+```bash
+CONTEXT_ENTROPY_MAX_TOKENS=512 bun run examples/openai-end-to-end.ts
 ```
 
 ## Troubleshooting

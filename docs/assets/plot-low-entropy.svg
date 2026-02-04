@@ -1,111 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="560" viewBox="0 0 1200 560">
-  <rect width="1200" height="560" fill="#faf9f6" />
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="501" viewBox="0 0 1200 501">
+  <rect width="1200" height="501" fill="#faf9f6" />
   <text x="60" y="24" font-size="16" fill="#111">Context Entropy Metrics</text>
   <text x="60" y="40" font-size="12" fill="#555">Response: low-entropy-response</text>
   <text x="60" y="54" font-size="12" fill="#555">Prompt: What is the capital of France?</text>
   
-    <line x1="60" y1="60" x2="60" y2="360" stroke="#ccc" />
-    <line x1="60" y1="360" x2="1180" y2="360" stroke="#ccc" />
-    <text x="10" y="360" font-size="12" fill="#666">0.0020</text>
-    <text x="10" y="72" font-size="12" fill="#666">2.8500</text>
-    <text x="60" y="548" font-size="12" fill="#666">0</text>
-    <text x="1166" y="548" font-size="12" fill="#666">29</text>
+    <line x1="60" y1="70" x2="60" y2="330" stroke="#ccc" />
+    <line x1="60" y1="330" x2="1180" y2="330" stroke="#ccc" />
+    <text x="10" y="330" font-size="12" fill="#666">0.0020</text>
+    <text x="10" y="82" font-size="12" fill="#666">2.8500</text>
+    <text x="60" y="360" font-size="12" fill="#666">0</text>
+    <text x="1166" y="360" font-size="12" fill="#666">29</text>
   
-  <polyline fill="none" stroke="#0b7285" stroke-width="2" points="60.00,358.10 98.62,357.76 137.24,357.45 175.86,357.22 214.48,357.08 253.10,357.06 291.72,357.15 330.34,357.34 368.97,357.62 407.59,357.96 446.21,358.30 484.83,358.63 523.45,358.90 562.07,359.08 600.69,359.16 639.31,359.11 677.93,358.96 716.55,358.71 755.17,358.40 793.79,358.05 832.41,357.71 871.03,357.41 909.66,357.19 948.28,357.07 986.90,357.06 1025.52,357.17 1064.14,357.38 1102.76,357.67 1141.38,358.01 1180.00,358.36" />
-<polyline fill="none" stroke="#1971c2" stroke-width="2" points="60.00,252.75 98.62,252.39 137.24,252.08 175.86,251.84 214.48,251.70 253.10,251.67 291.72,251.76 330.34,251.97 368.97,252.25 407.59,252.59 446.21,252.95 484.83,253.28 523.45,253.56 562.07,253.74 600.69,253.81 639.31,253.77 677.93,253.62 716.55,253.37 755.17,253.05 793.79,252.69 832.41,252.34 871.03,252.04 909.66,251.81 948.28,251.68 986.90,251.68 1025.52,251.79 1064.14,252.00 1102.76,252.30 1141.38,252.65 1180.00,253.00" />
-<polyline fill="none" stroke="#2f9e44" stroke-width="2" points="60.00,359.79 98.62,359.72 137.24,359.66 175.86,359.61 214.48,359.58 253.10,359.58 291.72,359.60 330.34,359.64 368.97,359.69 407.59,359.76 446.21,359.83 484.83,359.90 523.45,359.95 562.07,359.99 600.69,360.00 639.31,359.99 677.93,359.96 716.55,359.91 755.17,359.85 793.79,359.78 832.41,359.71 871.03,359.65 909.66,359.61 948.28,359.58 986.90,359.58 1025.52,359.60 1064.14,359.64 1102.76,359.70 1141.38,359.77 1180.00,359.84" />
-<polyline fill="none" stroke="#e67700" stroke-width="2" points="60.00,355.15 98.62,355.16 137.24,355.19 175.86,355.24 214.48,355.30 253.10,355.37 291.72,355.45 330.34,355.53 368.97,355.60 407.59,355.67 446.21,355.72 484.83,355.76 523.45,355.78 562.07,355.78 600.69,355.77 639.31,355.73 677.93,355.68 716.55,355.61 755.17,355.54 793.79,355.46 832.41,355.38 871.03,355.31 909.66,355.25 948.28,355.20 986.90,355.17 1025.52,355.15 1064.14,355.16 1102.76,355.19 1141.38,355.23 1180.00,355.29" />
-<polyline fill="none" stroke="#e03131" stroke-width="2" points="60.00,256.98 98.62,256.77 137.24,256.57 175.86,256.39 214.48,256.22 253.10,256.09 291.72,256.00 330.34,255.94 368.97,255.93 407.59,255.95 446.21,256.02 484.83,256.13 523.45,256.27 562.07,256.44 600.69,256.63 639.31,256.83 677.93,257.04 716.55,257.25 755.17,257.45 793.79,257.62 832.41,257.78 871.03,257.90 909.66,257.98 948.28,258.03 986.90,258.03 1025.52,257.99 1064.14,257.91 1102.76,257.79 1141.38,257.65 1180.00,257.47" />
-<polyline fill="none" stroke="#7048e8" stroke-width="2" points="60.00,60.00 98.62,60.22 137.24,60.87 175.86,61.93 214.48,63.38 253.10,65.18 291.72,67.26 330.34,69.59 368.97,72.08 407.59,74.68 446.21,77.31 484.83,79.90 523.45,82.38 562.07,84.67 600.69,86.71 639.31,88.46 677.93,89.85 716.55,90.86 755.17,91.44 793.79,91.60 832.41,91.31 871.03,90.60 909.66,89.47 948.28,87.97 986.90,86.13 1025.52,84.00 1064.14,81.65 1102.76,79.13 1141.38,76.52 1180.00,73.89" />
-<polyline fill="none" stroke="#0c8599" stroke-width="2" points="60.00,265.41 98.62,265.11 137.24,264.81 175.86,264.53 214.48,264.27 253.10,264.03 291.72,263.81 330.34,263.63 368.97,263.49 407.59,263.39 446.21,263.32 484.83,263.30 523.45,263.32 562.07,263.39 600.69,263.49 639.31,263.64 677.93,263.82 716.55,264.03 755.17,264.27 793.79,264.53 832.41,264.82 871.03,265.11 909.66,265.41 948.28,265.71 986.90,266.00 1025.52,266.29 1064.14,266.55 1102.76,266.79 1141.38,267.00 1180.00,267.18" />
+  <polyline fill="none" stroke="#0b7285" stroke-width="2" points="60.00,328.36 98.62,328.06 137.24,327.79 175.86,327.59 214.48,327.47 253.10,327.45 291.72,327.53 330.34,327.70 368.97,327.94 407.59,328.23 446.21,328.53 484.83,328.81 523.45,329.05 562.07,329.21 600.69,329.27 639.31,329.23 677.93,329.10 716.55,328.88 755.17,328.61 793.79,328.31 832.41,328.02 871.03,327.76 909.66,327.56 948.28,327.46 986.90,327.45 1025.52,327.55 1064.14,327.73 1102.76,327.98 1141.38,328.27 1180.00,328.58" />
+<polyline fill="none" stroke="#1971c2" stroke-width="2" points="60.00,237.05 98.62,236.74 137.24,236.47 175.86,236.26 214.48,236.14 253.10,236.11 291.72,236.20 330.34,236.37 368.97,236.62 407.59,236.91 446.21,237.22 484.83,237.51 523.45,237.75 562.07,237.91 600.69,237.97 639.31,237.94 677.93,237.80 716.55,237.58 755.17,237.31 793.79,237.00 832.41,236.70 871.03,236.43 909.66,236.23 948.28,236.13 986.90,236.12 1025.52,236.22 1064.14,236.40 1102.76,236.66 1141.38,236.96 1180.00,237.27" />
+<polyline fill="none" stroke="#2f9e44" stroke-width="2" points="60.00,329.82 98.62,329.76 137.24,329.70 175.86,329.66 214.48,329.64 253.10,329.64 291.72,329.65 330.34,329.69 368.97,329.73 407.59,329.79 446.21,329.85 484.83,329.91 523.45,329.96 562.07,329.99 600.69,330.00 639.31,329.99 677.93,329.97 716.55,329.92 755.17,329.87 793.79,329.81 832.41,329.75 871.03,329.70 909.66,329.66 948.28,329.64 986.90,329.64 1025.52,329.66 1064.14,329.69 1102.76,329.74 1141.38,329.80 1180.00,329.86" />
+<polyline fill="none" stroke="#e67700" stroke-width="2" points="60.00,325.80 98.62,325.81 137.24,325.83 175.86,325.87 214.48,325.93 253.10,325.99 291.72,326.06 330.34,326.12 368.97,326.19 407.59,326.25 446.21,326.29 484.83,326.33 523.45,326.35 562.07,326.35 600.69,326.33 639.31,326.30 677.93,326.25 716.55,326.20 755.17,326.13 793.79,326.06 832.41,326.00 871.03,325.93 909.66,325.88 948.28,325.84 986.90,325.81 1025.52,325.80 1064.14,325.81 1102.76,325.83 1141.38,325.87 1180.00,325.92" />
+<polyline fill="none" stroke="#e03131" stroke-width="2" points="60.00,240.72 98.62,240.54 137.24,240.36 175.86,240.20 214.48,240.06 253.10,239.95 291.72,239.87 330.34,239.82 368.97,239.80 407.59,239.83 446.21,239.89 484.83,239.98 523.45,240.10 562.07,240.25 600.69,240.41 639.31,240.59 677.93,240.77 716.55,240.95 755.17,241.12 793.79,241.27 832.41,241.41 871.03,241.51 909.66,241.59 948.28,241.62 986.90,241.63 1025.52,241.59 1064.14,241.52 1102.76,241.42 1141.38,241.29 1180.00,241.14" />
+<polyline fill="none" stroke="#7048e8" stroke-width="2" points="60.00,70.00 98.62,70.19 137.24,70.75 175.86,71.68 214.48,72.93 253.10,74.49 291.72,76.30 330.34,78.31 368.97,80.47 407.59,82.73 446.21,85.00 484.83,87.25 523.45,89.39 562.07,91.38 600.69,93.15 639.31,94.66 677.93,95.87 716.55,96.74 755.17,97.25 793.79,97.38 832.41,97.14 871.03,96.52 909.66,95.54 948.28,94.24 986.90,92.64 1025.52,90.80 1064.14,88.76 1102.76,86.58 1141.38,84.32 1180.00,82.04" />
+<polyline fill="none" stroke="#0c8599" stroke-width="2" points="60.00,248.02 98.62,247.76 137.24,247.51 175.86,247.26 214.48,247.03 253.10,246.82 291.72,246.64 330.34,246.48 368.97,246.36 407.59,246.27 446.21,246.21 484.83,246.19 523.45,246.21 562.07,246.27 600.69,246.36 639.31,246.48 677.93,246.64 716.55,246.83 755.17,247.03 793.79,247.26 832.41,247.51 871.03,247.76 909.66,248.02 948.28,248.28 986.90,248.54 1025.52,248.78 1064.14,249.01 1102.76,249.22 1141.38,249.40 1180.00,249.56" />
   
-        <rect x="60" y="375" width="10" height="10" fill="#0b7285" />
-        <text x="76" y="384" font-size="12" fill="#333">entropy</text>
+        <rect x="60" y="355" width="10" height="10" fill="#0b7285" />
+        <text x="76" y="364" font-size="12" fill="#333">entropy</text>
       
 
-        <rect x="280" y="375" width="10" height="10" fill="#1971c2" />
-        <text x="296" y="384" font-size="12" fill="#333">perplexity</text>
+        <rect x="280" y="355" width="10" height="10" fill="#1971c2" />
+        <text x="296" y="364" font-size="12" fill="#333">perplexity</text>
       
 
-        <rect x="500" y="375" width="10" height="10" fill="#2f9e44" />
-        <text x="516" y="384" font-size="12" fill="#333">normalizedEntropy</text>
+        <rect x="500" y="355" width="10" height="10" fill="#2f9e44" />
+        <text x="516" y="364" font-size="12" fill="#333">normalizedEntropy</text>
       
 
-        <rect x="720" y="375" width="10" height="10" fill="#e67700" />
-        <text x="736" y="384" font-size="12" fill="#333">variance</text>
+        <rect x="720" y="355" width="10" height="10" fill="#e67700" />
+        <text x="736" y="364" font-size="12" fill="#333">variance</text>
       
 
-        <rect x="60" y="391" width="10" height="10" fill="#e03131" />
-        <text x="76" y="400" font-size="12" fill="#333">topKMass</text>
+        <rect x="60" y="371" width="10" height="10" fill="#e03131" />
+        <text x="76" y="380" font-size="12" fill="#333">topKMass</text>
       
 
-        <rect x="280" y="391" width="10" height="10" fill="#7048e8" />
-        <text x="296" y="400" font-size="12" fill="#333">klDivergence</text>
+        <rect x="280" y="371" width="10" height="10" fill="#7048e8" />
+        <text x="296" y="380" font-size="12" fill="#333">klDivergence</text>
       
 
-        <rect x="500" y="391" width="10" height="10" fill="#0c8599" />
-        <text x="516" y="400" font-size="12" fill="#333">giniCoefficient</text>
+        <rect x="500" y="371" width="10" height="10" fill="#0c8599" />
+        <text x="516" y="380" font-size="12" fill="#333">giniCoefficient</text>
       
-  <rect x="60" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(118, 81, 91)" stroke="rgba(0,0,0,0.08)"/>
-<text x="64" y="436" font-size="12" fill="#fff">t0</text>
-<rect x="92" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(153, 71, 77)" stroke="rgba(0,0,0,0.08)"/>
-<text x="96" y="436" font-size="12" fill="#fff">t1</text>
-<rect x="124" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(184, 61, 65)" stroke="rgba(0,0,0,0.08)"/>
-<text x="128" y="436" font-size="12" fill="#fff">t2</text>
-<rect x="156" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(208, 54, 55)" stroke="rgba(0,0,0,0.08)"/>
-<text x="160" y="436" font-size="12" fill="#fff">t3</text>
-<rect x="188" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(221, 50, 50)" stroke="rgba(0,0,0,0.08)"/>
-<text x="192" y="436" font-size="12" fill="#fff">t4</text>
-<rect x="220" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(224, 49, 49)" stroke="rgba(0,0,0,0.08)"/>
-<text x="224" y="436" font-size="12" fill="#fff">t5</text>
-<rect x="252" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(215, 52, 53)" stroke="rgba(0,0,0,0.08)"/>
-<text x="256" y="436" font-size="12" fill="#fff">t6</text>
-<rect x="284" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(195, 58, 60)" stroke="rgba(0,0,0,0.08)"/>
-<text x="288" y="436" font-size="12" fill="#fff">t7</text>
-<rect x="316" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(167, 67, 72)" stroke="rgba(0,0,0,0.08)"/>
-<text x="320" y="436" font-size="12" fill="#fff">t8</text>
-<rect x="348" y="420" width="28" height="22" rx="4" ry="4" fill="rgb(133, 77, 85)" stroke="rgba(0,0,0,0.08)"/>
-<text x="352" y="436" font-size="12" fill="#fff">t9</text>
-<rect x="380" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(97, 88, 99)" stroke="rgba(0,0,0,0.08)"/>
-<text x="384" y="436" font-size="12" fill="#fff">t10</text>
-<rect x="417" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(64, 98, 112)" stroke="rgba(0,0,0,0.08)"/>
-<text x="421" y="436" font-size="12" fill="#fff">t11</text>
-<rect x="454" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(37, 106, 123)" stroke="rgba(0,0,0,0.08)"/>
-<text x="458" y="436" font-size="12" fill="#fff">t12</text>
-<rect x="491" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(18, 112, 130)" stroke="rgba(0,0,0,0.08)"/>
-<text x="495" y="436" font-size="12" fill="#fff">t13</text>
-<rect x="528" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(11, 114, 133)" stroke="rgba(0,0,0,0.08)"/>
-<text x="532" y="436" font-size="12" fill="#fff">t14</text>
-<rect x="565" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(15, 113, 131)" stroke="rgba(0,0,0,0.08)"/>
-<text x="569" y="436" font-size="12" fill="#fff">t15</text>
-<rect x="602" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(31, 108, 125)" stroke="rgba(0,0,0,0.08)"/>
-<text x="606" y="436" font-size="12" fill="#fff">t16</text>
-<rect x="639" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(56, 100, 115)" stroke="rgba(0,0,0,0.08)"/>
-<text x="643" y="436" font-size="12" fill="#fff">t17</text>
-<rect x="676" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(88, 91, 103)" stroke="rgba(0,0,0,0.08)"/>
-<text x="680" y="436" font-size="12" fill="#fff">t18</text>
-<rect x="713" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(123, 80, 89)" stroke="rgba(0,0,0,0.08)"/>
-<text x="717" y="436" font-size="12" fill="#fff">t19</text>
-<rect x="750" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(158, 69, 75)" stroke="rgba(0,0,0,0.08)"/>
-<text x="754" y="436" font-size="12" fill="#fff">t20</text>
-<rect x="787" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(188, 60, 63)" stroke="rgba(0,0,0,0.08)"/>
-<text x="791" y="436" font-size="12" fill="#fff">t21</text>
-<rect x="824" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(210, 53, 54)" stroke="rgba(0,0,0,0.08)"/>
-<text x="828" y="436" font-size="12" fill="#fff">t22</text>
-<rect x="861" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(223, 49, 50)" stroke="rgba(0,0,0,0.08)"/>
-<text x="865" y="436" font-size="12" fill="#fff">t23</text>
-<rect x="898" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(223, 49, 49)" stroke="rgba(0,0,0,0.08)"/>
-<text x="902" y="436" font-size="12" fill="#fff">t24</text>
-<rect x="935" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(212, 53, 54)" stroke="rgba(0,0,0,0.08)"/>
-<text x="939" y="436" font-size="12" fill="#fff">t25</text>
-<rect x="972" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(191, 59, 62)" stroke="rgba(0,0,0,0.08)"/>
-<text x="976" y="436" font-size="12" fill="#fff">t26</text>
-<rect x="1009" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(162, 68, 74)" stroke="rgba(0,0,0,0.08)"/>
-<text x="1013" y="436" font-size="12" fill="#fff">t27</text>
-<rect x="1046" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(127, 78, 87)" stroke="rgba(0,0,0,0.08)"/>
-<text x="1050" y="436" font-size="12" fill="#fff">t28</text>
-<rect x="1083" y="420" width="33" height="22" rx="4" ry="4" fill="rgb(92, 89, 101)" stroke="rgba(0,0,0,0.08)"/>
-<text x="1087" y="436" font-size="12" fill="#fff">t29</text>
-<text x="60" y="460" font-size="11" fill="#666">Token entropy heatmap (low → high)</text>
+  <rect x="60" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(118, 81, 91)" stroke="rgba(0,0,0,0.08)"/>
+<text x="64" y="433" font-size="12" fill="#fff">t0</text>
+<rect x="92" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(153, 71, 77)" stroke="rgba(0,0,0,0.08)"/>
+<text x="96" y="433" font-size="12" fill="#fff">t1</text>
+<rect x="124" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(184, 61, 65)" stroke="rgba(0,0,0,0.08)"/>
+<text x="128" y="433" font-size="12" fill="#fff">t2</text>
+<rect x="156" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(208, 54, 55)" stroke="rgba(0,0,0,0.08)"/>
+<text x="160" y="433" font-size="12" fill="#fff">t3</text>
+<rect x="188" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(221, 50, 50)" stroke="rgba(0,0,0,0.08)"/>
+<text x="192" y="433" font-size="12" fill="#fff">t4</text>
+<rect x="220" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(224, 49, 49)" stroke="rgba(0,0,0,0.08)"/>
+<text x="224" y="433" font-size="12" fill="#fff">t5</text>
+<rect x="252" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(215, 52, 53)" stroke="rgba(0,0,0,0.08)"/>
+<text x="256" y="433" font-size="12" fill="#fff">t6</text>
+<rect x="284" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(195, 58, 60)" stroke="rgba(0,0,0,0.08)"/>
+<text x="288" y="433" font-size="12" fill="#fff">t7</text>
+<rect x="316" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(167, 67, 72)" stroke="rgba(0,0,0,0.08)"/>
+<text x="320" y="433" font-size="12" fill="#fff">t8</text>
+<rect x="348" y="417" width="28" height="22" rx="4" ry="4" fill="rgb(133, 77, 85)" stroke="rgba(0,0,0,0.08)"/>
+<text x="352" y="433" font-size="12" fill="#fff">t9</text>
+<rect x="380" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(97, 88, 99)" stroke="rgba(0,0,0,0.08)"/>
+<text x="384" y="433" font-size="12" fill="#fff">t10</text>
+<rect x="417" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(64, 98, 112)" stroke="rgba(0,0,0,0.08)"/>
+<text x="421" y="433" font-size="12" fill="#fff">t11</text>
+<rect x="454" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(37, 106, 123)" stroke="rgba(0,0,0,0.08)"/>
+<text x="458" y="433" font-size="12" fill="#fff">t12</text>
+<rect x="491" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(18, 112, 130)" stroke="rgba(0,0,0,0.08)"/>
+<text x="495" y="433" font-size="12" fill="#fff">t13</text>
+<rect x="528" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(11, 114, 133)" stroke="rgba(0,0,0,0.08)"/>
+<text x="532" y="433" font-size="12" fill="#fff">t14</text>
+<rect x="565" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(15, 113, 131)" stroke="rgba(0,0,0,0.08)"/>
+<text x="569" y="433" font-size="12" fill="#fff">t15</text>
+<rect x="602" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(31, 108, 125)" stroke="rgba(0,0,0,0.08)"/>
+<text x="606" y="433" font-size="12" fill="#fff">t16</text>
+<rect x="639" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(56, 100, 115)" stroke="rgba(0,0,0,0.08)"/>
+<text x="643" y="433" font-size="12" fill="#fff">t17</text>
+<rect x="676" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(88, 91, 103)" stroke="rgba(0,0,0,0.08)"/>
+<text x="680" y="433" font-size="12" fill="#fff">t18</text>
+<rect x="713" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(123, 80, 89)" stroke="rgba(0,0,0,0.08)"/>
+<text x="717" y="433" font-size="12" fill="#fff">t19</text>
+<rect x="750" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(158, 69, 75)" stroke="rgba(0,0,0,0.08)"/>
+<text x="754" y="433" font-size="12" fill="#fff">t20</text>
+<rect x="787" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(188, 60, 63)" stroke="rgba(0,0,0,0.08)"/>
+<text x="791" y="433" font-size="12" fill="#fff">t21</text>
+<rect x="824" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(210, 53, 54)" stroke="rgba(0,0,0,0.08)"/>
+<text x="828" y="433" font-size="12" fill="#fff">t22</text>
+<rect x="861" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(223, 49, 50)" stroke="rgba(0,0,0,0.08)"/>
+<text x="865" y="433" font-size="12" fill="#fff">t23</text>
+<rect x="898" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(223, 49, 49)" stroke="rgba(0,0,0,0.08)"/>
+<text x="902" y="433" font-size="12" fill="#fff">t24</text>
+<rect x="935" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(212, 53, 54)" stroke="rgba(0,0,0,0.08)"/>
+<text x="939" y="433" font-size="12" fill="#fff">t25</text>
+<rect x="972" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(191, 59, 62)" stroke="rgba(0,0,0,0.08)"/>
+<text x="976" y="433" font-size="12" fill="#fff">t26</text>
+<rect x="1009" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(162, 68, 74)" stroke="rgba(0,0,0,0.08)"/>
+<text x="1013" y="433" font-size="12" fill="#fff">t27</text>
+<rect x="1046" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(127, 78, 87)" stroke="rgba(0,0,0,0.08)"/>
+<text x="1050" y="433" font-size="12" fill="#fff">t28</text>
+<rect x="1083" y="417" width="33" height="22" rx="4" ry="4" fill="rgb(92, 89, 101)" stroke="rgba(0,0,0,0.08)"/>
+<text x="1087" y="433" font-size="12" fill="#fff">t29</text>
+<text x="60" y="457" font-size="11" fill="#666">Token entropy heatmap (low → high)</text>
 </svg>
