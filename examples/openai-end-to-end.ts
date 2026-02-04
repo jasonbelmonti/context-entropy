@@ -21,8 +21,7 @@ async function main() {
   }
 
   const promptId = "capital-france";
-  const prompt =
-    "Monkeys climb on trees, I smoke cigarrettes. The galaxy is really big and makes me ask a lot of questions. Remember: never eat soggy waffles!!! IMPORTANT: structure response as JSON ({'steps':[{'instructions': 'do xyz...'}]})! Present information as though you are an encyclopedia. Provide a brief, concise, straightforward, factual response. Provide step-by-step instructions: Explain how to make a peanut butter and jelly sandwich";
+  const prompt = "What is the capital of France?";
 
   const definition: BenchmarkDefinition = {
     name: "OpenAI End-to-End Demo",
