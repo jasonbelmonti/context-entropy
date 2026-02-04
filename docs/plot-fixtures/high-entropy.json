@@ -389,7 +389,8 @@
           "minEntropy": 0.8004180331608286,
           "stdDevEntropy": 0.26427617565602646
         }
-      }
+      },
+      "prompt": "Write a short poem about time and memory."
     }
   ]
 }

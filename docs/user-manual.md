@@ -177,6 +177,7 @@ bun run examples/plot-json.ts context-entropy.json --out context-entropy.plot.ht
 ```
 
 Open the generated HTML file in a browser to explore token-level metrics over time.
+The heatmap colors tokens by entropy (cool = low, warm = high) to surface uncertainty spikes.
 
 Generate an SVG for embedding in docs:
 
@@ -185,6 +186,12 @@ bun run examples/plot-json.ts docs/plot-fixtures/low-entropy.json --format svg -
 ```
 
 The repository includes synthetic fixtures in `docs/plot-fixtures/` for reproducible plots.
+
+If your JSON export does not include the prompt text, you can provide it manually:
+
+```bash
+bun run examples/plot-json.ts context-entropy.json --prompt-file prompt.txt --out context-entropy.plot.html
+```
 
 ## End-to-End Examples
 

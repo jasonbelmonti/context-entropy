@@ -56,7 +56,7 @@ End-to-end examples are in `examples/`:
 
 ## Plot Examples
 
-These plots were generated with `examples/plot-json.ts` using synthetic fixtures:
+These plots were generated with `examples/plot-json.ts` using synthetic fixtures. Each plot includes the analyzed prompt and a token entropy heatmap.
 
 Low-entropy (confident / factual-style) response:
 ![Low entropy plot](docs/assets/plot-low-entropy.svg)
@@ -64,7 +64,7 @@ Low-entropy (confident / factual-style) response:
 High-entropy (uncertain / open-ended) response:
 ![High entropy plot](docs/assets/plot-high-entropy.svg)
 
-The key differences are higher entropy/perplexity with lower KL/Gini and lower top‑k mass in the uncertain case.
+The key differences are higher entropy/perplexity with lower KL/Gini and lower top‑k mass in the uncertain case. The heatmap highlights higher‑entropy tokens in warmer colors.
 
 ## Metrics
 

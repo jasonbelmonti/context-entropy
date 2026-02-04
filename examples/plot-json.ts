@@ -3,15 +3,21 @@ import { basename, resolve } from "path";
 type BenchmarkResult = {
   responses: Array<{
     id: string;
+    promptId?: string;
+    prompt?: string;
+    promptText?: string;
     metrics: {
       tokenLevel: Array<Record<string, number>>;
     };
   }>;
+  prompts?: Array<{ id: string; prompt: string }>;
+  benchmarkDefinition?: { prompts?: Array<{ id: string; prompt: string }> };
 };
 
 function usage() {
   console.log("Usage: bun run examples/plot-json.ts <context-entropy.json> [--out <file>] [--format html|svg]");
   console.log("Optional: --response <index>");
+  console.log("Optional: --prompt <text> or --prompt-file <path>");
 }
 
 function getArg(flag: string, args: string[]): string | undefined {
@@ -31,6 +37,8 @@ async function main() {
   const responseIndex = Number(getArg("--response", args) ?? "0");
   const outPath = getArg("--out", args);
   const format = (getArg("--format", args) ?? "html").toLowerCase();
+  const promptOverride = getArg("--prompt", args);
+  const promptFile = getArg("--prompt-file", args);
 
   const inputFile = Bun.file(inputPath);
   if (!(await inputFile.exists())) {
@@ -53,8 +61,22 @@ async function main() {
     process.exit(1);
   }
 
+  let promptText = promptOverride;
+  if (!promptText && promptFile) {
+    promptText = await Bun.file(promptFile).text();
+  }
+
+  if (!promptText) {
+    promptText =
+      response.prompt ??
+      response.promptText ??
+      findPromptById(data, response.promptId);
+  }
+
   const metrics = ["entropy", "perplexity", "normalizedEntropy", "variance", "topKMass", "klDivergence", "giniCoefficient"];
   const positions = tokenLevel.map((t) => Number(t.position ?? 0));
+  const tokens = tokenLevel.map((t) => String(t.token ?? ""));
+  const entropies = tokenLevel.map((t) => Number(t.entropy));
   const series = metrics.map((key) => ({
     key,
     values: tokenLevel.map((t) => Number(t[key])),
@@ -68,7 +90,10 @@ async function main() {
   const payload = {
     title: `Context Entropy Plot (${basename(inputPath)})`,
     responseId: response.id,
+    prompt: promptText,
     positions,
+    tokens,
+    entropies,
     series,
   };
 
@@ -83,7 +108,10 @@ async function main() {
 function buildHtml(payload: {
   title: string;
   responseId: string;
+  prompt?: string;
   positions: number[];
+  tokens: string[];
+  entropies: number[];
   series: Array<{ key: string; values: number[] }>;
 }): string {
   const colors = getColors();
@@ -124,6 +152,54 @@ function buildHtml(payload: {
         padding: 16px;
         border-radius: 8px;
       }
+      .prompt {
+        border: 1px solid #ddd;
+        background: #fff;
+        padding: 12px 14px;
+        border-radius: 8px;
+        margin-bottom: 16px;
+        white-space: pre-wrap;
+        font-size: 13px;
+      }
+      .heatmap {
+        border: 1px solid #ddd;
+        background: #fff;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+      }
+      .heatmap-title {
+        font-size: 12px;
+        color: #555;
+        margin-bottom: 8px;
+      }
+      .token-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 4px 2px;
+      }
+      .token {
+        display: inline-flex;
+        align-items: center;
+        padding: 2px 6px;
+        border-radius: 4px;
+        font-size: 12px;
+        border: 1px solid rgba(0,0,0,0.08);
+        white-space: pre;
+      }
+      .legend-bar {
+        height: 8px;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #0b7285, #e03131);
+        margin-top: 10px;
+      }
+      .legend-labels {
+        display: flex;
+        justify-content: space-between;
+        font-size: 11px;
+        color: #666;
+        margin-top: 4px;
+      }
       canvas {
         width: 100%;
         height: 420px;
@@ -151,10 +227,20 @@ function buildHtml(payload: {
   <body>
     <h1>Context Entropy Metrics</h1>
     <div class="meta">Response: ${payload.responseId}</div>
+    <div class="prompt" id="prompt"></div>
     <div class="controls" id="controls"></div>
     <div class="chart-wrap">
       <canvas id="chart" width="1200" height="420"></canvas>
       <div class="legend" id="legend"></div>
+    </div>
+    <div class="heatmap">
+      <div class="heatmap-title">Token Entropy Heatmap</div>
+      <div class="token-row" id="heatmap"></div>
+      <div class="legend-bar"></div>
+      <div class="legend-labels">
+        <span id="legend-min"></span>
+        <span id="legend-max"></span>
+      </div>
     </div>
 
     <script>
@@ -167,6 +253,52 @@ function buildHtml(payload: {
 
       const controls = document.getElementById("controls");
       const legend = document.getElementById("legend");
+      const promptEl = document.getElementById("prompt");
+      const heatmapEl = document.getElementById("heatmap");
+
+      if (payload.prompt) {
+        promptEl.textContent = payload.prompt;
+      } else {
+        promptEl.textContent = "Prompt not found. Provide --prompt or include it in the JSON.";
+      }
+
+      const entropyValues = payload.entropies.filter(v => Number.isFinite(v));
+      const minEntropy = Math.min(...entropyValues);
+      const maxEntropy = Math.max(...entropyValues);
+      document.getElementById("legend-min").textContent = minEntropy.toFixed(4);
+      document.getElementById("legend-max").textContent = maxEntropy.toFixed(4);
+
+      function colorForEntropy(value) {
+        if (!Number.isFinite(value)) return "rgba(0,0,0,0.1)";
+        const t = (value - minEntropy) / ((maxEntropy - minEntropy) || 1);
+        const start = [11, 114, 133];
+        const end = [224, 49, 49];
+        const r = Math.round(start[0] + (end[0] - start[0]) * t);
+        const g = Math.round(start[1] + (end[1] - start[1]) * t);
+        const b = Math.round(start[2] + (end[2] - start[2]) * t);
+        return \`rgb(\${r}, \${g}, \${b})\`;
+      }
+
+      function textColorForBackground(rgb) {
+        const match = rgb.match(/\\d+/g);
+        if (!match) return "#111";
+        const [r, g, b] = match.map(Number);
+        const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+        return luminance > 0.6 ? "#111" : "#fff";
+      }
+
+      payload.tokens.forEach((token, idx) => {
+        const entropy = payload.entropies[idx];
+        const span = document.createElement("span");
+        span.className = "token";
+        const normalized = token.replace(/ /g, "\\u00a0");
+        span.textContent = normalized || "∅";
+        const color = colorForEntropy(entropy);
+        span.style.background = color;
+        span.style.color = textColorForBackground(color);
+        span.title = \`#\${idx} \\\"\\${token}\\\"\\nentropy: \${entropy.toFixed(6)}\`;
+        heatmapEl.appendChild(span);
+      });
 
       payload.series.forEach(series => {
         const label = document.createElement("label");
@@ -271,12 +403,15 @@ function buildHtml(payload: {
 function buildSvg(payload: {
   title: string;
   responseId: string;
+  prompt?: string;
   positions: number[];
+  tokens: string[];
+  entropies: number[];
   series: Array<{ key: string; values: number[] }>;
 }): string {
   const width = 1200;
-  const height = 420;
-  const padding = { left: 60, right: 20, top: 30, bottom: 50 };
+  const height = 560;
+  const padding = { left: 60, right: 20, top: 60, bottom: 200 };
   const plotW = width - padding.left - padding.right;
   const plotH = height - padding.top - padding.bottom;
   const colors = getColors();
@@ -326,14 +461,19 @@ function buildSvg(payload: {
     })
     .join("\n");
 
+  const heatmap = buildHeatmapSvg(payload, padding.left, padding.top + plotH + 60, width - padding.right);
+  const promptLine = payload.prompt ? truncateText(payload.prompt, 140) : "Prompt not found";
+
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">
   <rect width="${width}" height="${height}" fill="#faf9f6" />
-  <text x="${padding.left}" y="20" font-size="16" fill="#111">Context Entropy Metrics</text>
-  <text x="${padding.left}" y="36" font-size="12" fill="#555">Response: ${payload.responseId}</text>
+  <text x="${padding.left}" y="24" font-size="16" fill="#111">Context Entropy Metrics</text>
+  <text x="${padding.left}" y="40" font-size="12" fill="#555">Response: ${payload.responseId}</text>
+  <text x="${padding.left}" y="54" font-size="12" fill="#555">Prompt: ${escapeXml(promptLine)}</text>
   ${axis}
   ${seriesLines}
   ${legendItems}
+  ${heatmap}
 </svg>`;
 }
 
@@ -347,6 +487,89 @@ function getColors(): Record<string, string> {
     klDivergence: "#7048e8",
     giniCoefficient: "#0c8599",
   };
+}
+
+function findPromptById(data: BenchmarkResult, promptId?: string): string | undefined {
+  if (!promptId) return undefined;
+  const allPrompts = [
+    ...(data.prompts ?? []),
+    ...((data.benchmarkDefinition?.prompts as Array<{ id: string; prompt: string }>) ?? []),
+  ];
+  const match = allPrompts.find((item) => item.id === promptId);
+  return match?.prompt;
+}
+
+function buildHeatmapSvg(
+  payload: { tokens: string[]; entropies: number[] },
+  startX: number,
+  startY: number,
+  maxX: number
+): string {
+  const rowHeight = 22;
+  const padding = 4;
+  const minEntropy = Math.min(...payload.entropies.filter(v => Number.isFinite(v)));
+  const maxEntropy = Math.max(...payload.entropies.filter(v => Number.isFinite(v)));
+  let x = startX;
+  let y = startY;
+  const elements: string[] = [];
+
+  payload.tokens.forEach((token, idx) => {
+    const entropy = payload.entropies[idx];
+    const width = Math.max(28, token.length * 7 + 12);
+    if (x + width > maxX) {
+      x = startX;
+      y += rowHeight + 4;
+    }
+    const color = colorForEntropy(entropy, minEntropy, maxEntropy);
+    elements.push(
+      `<rect x="${x}" y="${y}" width="${width}" height="${rowHeight}" rx="4" ry="4" fill="${color}" stroke="rgba(0,0,0,0.08)"/>`
+    );
+    const textColor = textColorForBackground(color);
+    const tokenText = escapeXml(token || "∅");
+    elements.push(
+      `<text x="${x + padding}" y="${y + rowHeight - 6}" font-size="12" fill="${textColor}">${tokenText}</text>`
+    );
+    x += width + 4;
+  });
+
+  elements.push(
+    `<text x="${startX}" y="${y + rowHeight + 18}" font-size="11" fill="#666">Token entropy heatmap (low → high)</text>`
+  );
+
+  return elements.join("\n");
+}
+
+function colorForEntropy(value: number, min: number, max: number): string {
+  if (!Number.isFinite(value)) return "rgba(0,0,0,0.1)";
+  const t = (value - min) / ((max - min) || 1);
+  const start = [11, 114, 133];
+  const end = [224, 49, 49];
+  const r = Math.round(start[0] + (end[0] - start[0]) * t);
+  const g = Math.round(start[1] + (end[1] - start[1]) * t);
+  const b = Math.round(start[2] + (end[2] - start[2]) * t);
+  return `rgb(${r}, ${g}, ${b})`;
+}
+
+function textColorForBackground(color: string): string {
+  const match = color.match(/\d+/g);
+  if (!match) return "#111";
+  const [r, g, b] = match.map(Number);
+  const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+  return luminance > 0.6 ? "#111" : "#fff";
+}
+
+function truncateText(text: string, maxLen: number): string {
+  if (text.length <= maxLen) return text;
+  return text.slice(0, maxLen - 1) + "…";
+}
+
+function escapeXml(input: string): string {
+  return input
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&apos;");
 }
 
 main().catch((error) => {

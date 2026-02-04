@@ -389,7 +389,8 @@
           "minEntropy": 0.010010450829020717,
           "stdDevEntropy": 0.00660690439140066
         }
-      }
+      },
+      "prompt": "What is the capital of France?"
     }
   ]
 }
