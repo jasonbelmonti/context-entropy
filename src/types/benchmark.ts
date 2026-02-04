@@ -1,4 +1,4 @@
-import type { GenerateOptions } from "./adapter";
+import type { GenerateOptions, LogProbsResponse } from "./adapter";
 import type { MetricsResult } from "./metrics";
 
 export interface BenchmarkPrompt {
@@ -65,6 +65,7 @@ export interface ResponseResult {
   evalScore?: number;
   evalLabel?: string;
   evalMetadata?: Record<string, any>;
+  generationMetadata?: LogProbsResponse["metadata"];
   metrics: MetricsResult;
 }
 

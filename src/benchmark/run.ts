@@ -102,6 +102,7 @@ export async function runBenchmark(definition: BenchmarkDefinition, options: Run
             evalScore,
             evalLabel,
             evalMetadata,
+            generationMetadata: response.metadata,
             metrics,
           };
         });

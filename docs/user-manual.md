@@ -205,6 +205,12 @@ The benchmark JSON includes:
 
 Note: eval scores are stored in the JSON export. The SQLite schema does not currently persist evaluation scores.
 
+### Model comparability caveats
+
+- OpenAI's `top_logprobs` is capped at 5 for some models. The adapter clamps `topK` to 5 and records `topKRequested` vs `topKUsed` in `generationMetadata`.
+- For fair comparisons, align `topK` across models to the lowest supported limit and filter out runs with mismatched `topKUsed`.
+- If you see intermittent `server_error` responses, the adapter retries automatically with backoff. Persistent 500s usually indicate a model/parameter mismatch (e.g., unsupported logprobs).
+
 Benchmark definition fields that matter for evaluation:
 
 ```ts

@@ -19,6 +19,9 @@ export interface LogProbsResponse {
     timestamp: number;
     tokenCount: number;
     provider: string;
+    topKRequested?: number;
+    topKUsed?: number;
+    maxTokensRequested?: number;
   };
 }
 

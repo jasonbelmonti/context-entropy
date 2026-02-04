@@ -114,6 +114,8 @@ bun run examples/benchmark-eval.ts
 bun run examples/plot-benchmark.ts benchmark-results.json --out benchmark-results.plot.html
 ```
 
+Note: some models cap `top_logprobs` (OpenAI caps at 5). Use a consistent `topK` across models for fair comparisons.
+
 ### KL Divergence from Uniform
 Distance from maximum confusion (uniform distribution)
 

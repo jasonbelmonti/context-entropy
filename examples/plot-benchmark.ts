@@ -32,6 +32,8 @@ async function main() {
       provider: r.provider,
       model: r.model,
       variant: r.variant ?? r.promptId,
+      promptId: r.promptId,
+      prompt: r.prompt,
       evalScore: r.evalScore as number,
       metrics: r.metrics.responseLevel as Record<string, number>,
     }));
@@ -52,11 +54,19 @@ async function main() {
     "avgEntropy",
   ];
 
+  const promptLookup = new Map<string, string>();
+  for (const response of data.responses) {
+    if (response.prompt && response.promptId && !promptLookup.has(response.promptId)) {
+      promptLookup.set(response.promptId, response.prompt);
+    }
+  }
+
   const payload = {
     title: data.benchmarkName ?? "Benchmark Results",
     responses,
     aggregates,
     metricKeys,
+    prompts: Array.from(promptLookup.entries()).map(([id, prompt]) => ({ id, prompt })),
   };
 
   const html = buildHtml(payload);
@@ -77,11 +87,14 @@ function buildHtml(payload: {
     provider: string;
     model: string;
     variant: string;
+    promptId: string;
+    prompt?: string;
     evalScore: number;
     metrics: Record<string, number>;
   }>;
   aggregates: BenchmarkResult["aggregates"];
   metricKeys: string[];
+  prompts: Array<{ id: string; prompt: string }>;
 }): string {
   const data = JSON.stringify(payload);
   return `<!doctype html>
@@ -200,9 +213,25 @@ function buildHtml(payload: {
         const ys = points.map(p => p.y);
         const minX = Math.min(...xs);
         const maxX = Math.max(...xs);
-        const minY = Math.min(...ys);
-        const maxY = Math.max(...ys);
+        let minY = Math.min(...ys);
+        let maxY = Math.max(...ys);
         const xRange = maxX - minX || 1;
+
+        // If eval scores are constant (common for binary evals), expand the range for readability.
+        if (Math.abs(maxY - minY) < 1e-6) {
+          if (minY === 0 || minY === 1) {
+            minY = 0;
+            maxY = 1;
+          } else {
+            minY = minY - 0.1;
+            maxY = maxY + 0.1;
+          }
+        } else {
+          const pad = (maxY - minY) * 0.05;
+          minY -= pad;
+          maxY += pad;
+        }
+
         const yRange = maxY - minY || 1;
 
         ctx.strokeStyle = "#ccc";
@@ -219,9 +248,10 @@ function buildHtml(payload: {
         ctx.fillText(minY.toFixed(3), 6, padding.top + plotH);
         ctx.fillText(maxY.toFixed(3), 6, padding.top + 10);
 
-        points.forEach(point => {
+        points.forEach((point, idx) => {
           const x = padding.left + ((point.x - minX) / xRange) * plotW;
-          const y = padding.top + plotH - ((point.y - minY) / yRange) * plotH;
+          const jitter = (points.length > 1 && Math.abs(maxY - minY) < 1e-6) ? ((idx % 5) - 2) * 2 : 0;
+          const y = padding.top + plotH - ((point.y - minY) / yRange) * plotH + jitter;
           ctx.fillStyle = colorForGroup(point.group, groups);
           ctx.beginPath();
           ctx.arc(x, y, 4, 0, Math.PI * 2);
@@ -236,7 +266,7 @@ function buildHtml(payload: {
         }
 
         const header = \`
-          <table>
+      <table>
             <thead>
               <tr>
                 <th>Variant</th>
@@ -244,6 +274,8 @@ function buildHtml(payload: {
                 <th>Runs</th>
                 <th>Eval Avg</th>
                 <th>\${metric} Avg</th>
+                <th>Perplexity Avg</th>
+                <th>Prompt</th>
               </tr>
             </thead>
             <tbody>
@@ -254,12 +286,31 @@ function buildHtml(payload: {
                   <td>\${r.runs}</td>
                   <td>\${r.eval ? r.eval.avg.toFixed(3) : "n/a"}</td>
                   <td>\${r.metrics?.[metric] ? r.metrics[metric].avg.toFixed(3) : "n/a"}</td>
+                  <td>\${r.metrics?.perplexity ? r.metrics.perplexity.avg.toFixed(3) : "n/a"}</td>
+                  <td>\${renderPrompt(r)}</td>
                 </tr>
               \`).join("")}
             </tbody>
           </table>
         \`;
         table.innerHTML = header;
+      }
+
+      function renderPrompt(row) {
+        const promptMap = new Map(payload.prompts.map(p => [p.id, p.prompt]));
+        const prompt = row.prompt || promptMap.get(row.promptId);
+        if (!prompt) return "n/a";
+        const safe = escapeHtml(prompt);
+        return \`<details><summary>View</summary><pre>\${safe}</pre></details>\`;
+      }
+
+      function escapeHtml(text) {
+        return text
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/\"/g, "&quot;")
+          .replace(/'/g, "&#39;");
       }
 
       metricSelect.value = payload.metricKeys[0];
